@@ -1,0 +1,1921 @@
+```html
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Galaxy On-Device Golf AI Coach</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            slate950: '#0B0F14',
+            slate900: '#131A24',
+            slate850: '#1B2432',
+            emeraldPro: '#10B981',
+            coralWarn: '#EF4444',
+            cyanTrail: '#06B6D4',
+            amberTrail: '#F59E0B',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #0B0F14;
+      color: #F8FAFC;
+      font-family: 'Pretendard', sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0F14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2D3B4E;
+      border-radius: 9999px;
+    }
+    .glass-panel {
+      background: rgba(19, 26, 36, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .pulse-ring {
+      animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- 상단 상태 헤더 -->
+  <header class="sticky top-0 z-30 glass-panel px-3 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+        <i data-lucide="activity" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">Galaxy Golf AI</h1>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">100% LOCAL</span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">온디바이스 전면 카메라 생체역학 스윙 코치</p>
+      </div>
+    </div>
+
+    <!-- 온디바이스 엔진 상태 배지 & 빠른 설정 -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <!-- GPU Pose 배지 -->
+      <div id="poseEngineBadge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-medium text-slate-300">
+        <span id="poseDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="poseStatusText">AI 모델 로딩 중...</span>
+      </div>
+
+      <!-- Gemini Nano / 로컬 코칭 배지 -->
+      <div id="llmEngineBadge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-medium text-cyan-300">
+        <i data-lucide="cpu" class="w-3 h-3"></i>
+        <span id="llmStatusText">온디바이스 AI 확인 중</span>
+      </div>
+
+      <!-- 우타 / 좌타 토글 -->
+      <button id="btnHandedness" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition flex items-center gap-1" title="타석 방향 전환">
+        <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span id="handednessLabel">우타</span>
+      </button>
+
+      <!-- TTS 음소거 토글 -->
+      <button id="btnTtsToggle" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition flex items-center gap-1" title="음성 코칭 켜기/끄기">
+        <i id="ttsIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+        <span id="ttsLabel" class="hidden sm:inline">TTS 켜짐</span>
+      </button>
+
+      <!-- 히스토리 드로어 열기 -->
+      <button id="btnOpenHistory" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1">
+        <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
+        <span class="hidden sm:inline">기록</span>
+        <span id="historyCountBadge" class="px-1.5 py-0.2 rounded-full bg-slate-700 text-[10px]">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 반응형 레이아웃 -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-2.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 items-start">
+
+    <!-- 좌측: 카메라 & 실시간 캔버스 오버레이 영역 (7 cols) -->
+    <section class="lg:col-span-7 flex flex-col gap-3">
+      <!-- 뷰포트 카드 -->
+      <div class="relative w-full rounded-2xl overflow-hidden bg-slate900 border border-slate-800 shadow-2xl aspect-[3/4] sm:aspect-[4/3] max-h-[74vh] flex items-center justify-center">
+        <!-- 숨겨진 원본 비디오 -->
+        <video id="webcamVideo" playsinline muted autoplay class="hidden"></video>
+
+        <!-- 메인 렌더링 캔버스 -->
+        <canvas id="visionCanvas" class="w-full h-full object-cover block"></canvas>
+
+        <!-- 상단 플로팅 HUD: 현재 상태 머신 표시 -->
+        <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none gap-2">
+          <div id="stateBanner" class="glass-panel px-3.5 py-2 rounded-2xl flex items-center gap-2.5 shadow-lg border border-white/10">
+            <span id="stateIndicatorDot" class="w-3 h-3 rounded-full bg-slate-400 shrink-0"></span>
+            <div>
+              <div id="stateTitle" class="text-xs sm:text-sm font-extrabold tracking-wide text-white">카메라 또는 시뮬레이션을 시작하세요</div>
+              <div id="stateSubtitle" class="text-[11px] text-slate-300">어드레스 자세 1.5초 유지 시 자동 락온</div>
+            </div>
+          </div>
+
+          <!-- FPS & 모드 배지 -->
+          <div class="glass-panel px-2.5 py-1.5 rounded-xl text-right shrink-0">
+            <div id="fpsCounter" class="text-xs font-mono font-bold text-emerald-400">-- FPS</div>
+            <div id="camModeLabel" class="text-[10px] text-slate-400">대기 중</div>
+          </div>
+        </div>
+
+        <!-- 실시간 대형 경고 배지 (2m 거리 시인성 확보) -->
+        <div id="liveAlertPill" class="hidden absolute top-20 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-red-600/95 border border-red-300 text-white font-extrabold text-sm sm:text-base shadow-xl pointer-events-none tracking-wide whitespace-nowrap">
+          골반 스웨이 감지!
+        </div>
+
+        <!-- 카메라 미구동 시 초기 안내 오버레이 -->
+        <div id="startOverlay" class="absolute inset-0 bg-slate950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mb-4 pulse-ring">
+            <i data-lucide="camera" class="w-8 h-8"></i>
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white mb-1.5">갤럭시 전면 카메라 스윙 분석</h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-md mb-5 leading-relaxed">
+            모든 영상과 관절 좌표는 <strong class="text-emerald-400">스마트폰 내부 GPU에서만 처리</strong>되며 외부 서버로 절대 전송되지 않습니다.<br/>
+            거치대에 세우고 2m 앞에서 어드레스하거나, 지금 바로 <strong class="text-cyan-300">시뮬레이션 모드</strong>로 코칭 엔진을 검증해 보세요.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-md">
+            <button id="btnStartCameraHero" class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+              <i data-lucide="video" class="w-4 h-4"></i>
+              <span>전면 카메라 시작</span>
+            </button>
+            <button id="btnStartSimHero" class="flex-1 py-3 px-4 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-bold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="play-circle" class="w-4 h-4"></i>
+              <span>시뮬레이션 즉시 체험</span>
+            </button>
+          </div>
+          <p id="cameraErrorBox" class="hidden mt-4 text-xs text-red-400 bg-red-950/60 border border-red-800/60 rounded-xl px-3.5 py-2 max-w-md"></p>
+        </div>
+
+        <!-- 하단 범례 오버레이 -->
+        <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-[11px]">
+          <div class="glass-panel px-2.5 py-1 rounded-lg flex items-center gap-3 text-slate-300">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>정상 축</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>이탈 경고</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-1 bg-cyan-400 inline-block rounded"></span>백스윙</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-1 bg-amber-400 inline-block rounded"></span>다운스윙</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 카메라 제어 & 즉시 테스트 툴바 -->
+      <div class="glass-panel rounded-2xl p-3 flex flex-col gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button id="btnToggleCamera" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span id="btnCameraLabel">카메라 켜기</span>
+          </button>
+
+          <button id="btnSwitchFacing" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-cyan-400"></i>
+            <span id="facingLabel">전면(거울)</span>
+          </button>
+
+          <button id="btnLockAddressNow" class="py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5" title="현재 인식된 자세를 즉시 기준점으로 지정">
+            <i data-lucide="crosshair" class="w-4 h-4"></i>
+            <span>수동 기준점 캡처</span>
+          </button>
+
+          <button id="btnResetGuide" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>기준선 초기화</span>
+          </button>
+        </div>
+
+        <!-- 가상 골퍼 시뮬레이션 테스트 바 -->
+        <div class="pt-2 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 text-xs text-slate-400">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span class="font-semibold text-slate-300">시뮬레이션 검증 모드:</span>
+            <span class="hidden sm:inline">거치 없이 스윙 분석·스냅샷·TTS 즉시 테스트</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+            <button data-sim="pro" class="sim-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+              정상 프로 스윙
+            </button>
+            <button data-sim="sway" class="sim-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 text-xs font-semibold transition">
+              골반 스웨이 오류
+            </button>
+            <button data-sim="headup" class="sim-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition">
+              헤드업+치킨윙 오류
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 핵심 3단계 자동 캡처 스냅샷 -->
+      <div class="glass-panel rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="aperture" class="w-4 h-4 text-emerald-400"></i>
+            <h3 class="text-xs sm:text-sm font-bold text-white">핵심 구간 자동 스냅샷 (어드레스 · 백스윙 탑 · 임팩트)</h3>
+          </div>
+          <span class="text-[11px] text-slate-400">클릭 시 확대</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <!-- Address Snapshot -->
+          <div data-phase="address" class="snapshot-card group relative rounded-xl overflow-hidden bg-slate950 border border-slate-800 aspect-[4/3] cursor-pointer">
+            <img id="snapAddressImg" alt="어드레스 스냅샷" class="hidden w-full h-full object-cover" />
+            <div id="snapAddressEmpty" class="w-full h-full flex flex-col items-center justify-center text-slate-600 p-2 text-center">
+              <i data-lucide="user" class="w-5 h-5 mb-1"></i>
+              <span class="text-[10px]">어드레스 대기</span>
+            </div>
+            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-2 py-1.5 flex items-center justify-between">
+              <span class="text-[11px] font-bold text-white">1. 어드레스</span>
+              <span id="snapAddressTag" class="text-[10px] text-emerald-400 font-mono">--</span>
+            </div>
+          </div>
+
+          <!-- Top Snapshot -->
+          <div data-phase="top" class="snapshot-card group relative rounded-xl overflow-hidden bg-slate950 border border-slate-800 aspect-[4/3] cursor-pointer">
+            <img id="snapTopImg" alt="백스윙 탑 스냅샷" class="hidden w-full h-full object-cover" />
+            <div id="snapTopEmpty" class="w-full h-full flex flex-col items-center justify-center text-slate-600 p-2 text-center">
+              <i data-lucide="trending-up" class="w-5 h-5 mb-1"></i>
+              <span class="text-[10px]">백스윙 탑 대기</span>
+            </div>
+            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-2 py-1.5 flex items-center justify-between">
+              <span class="text-[11px] font-bold text-cyan-300">2. 백스윙 탑</span>
+              <span id="snapTopTag" class="text-[10px] text-cyan-300 font-mono">--</span>
+            </div>
+          </div>
+
+          <!-- Impact Snapshot -->
+          <div data-phase="impact" class="snapshot-card group relative rounded-xl overflow-hidden bg-slate950 border border-slate-800 aspect-[4/3] cursor-pointer">
+            <img id="snapImpactImg" alt="임팩트 스냅샷" class="hidden w-full h-full object-cover" />
+            <div id="snapImpactEmpty" class="w-full h-full flex flex-col items-center justify-center text-slate-600 p-2 text-center">
+              <i data-lucide="zap" class="w-5 h-5 mb-1"></i>
+              <span class="text-[10px]">임팩트 대기</span>
+            </div>
+            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-2 py-1.5 flex items-center justify-between">
+              <span class="text-[11px] font-bold text-amber-300">3. 임팩트</span>
+              <span id="snapImpactTag" class="text-[10px] text-amber-300 font-mono">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 우측: 종합 점수 + 원포인트 AI 레슨 + 5대 생체역학 지표 대시보드 (5 cols) -->
+    <section class="lg:col-span-5 flex flex-col gap-3.5">
+
+      <!-- 종합 스윙 점수 & 원포인트 AI 레슨 카드 -->
+      <div class="glass-panel rounded-2xl p-4 border border-emerald-500/20 shadow-xl">
+        <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-800">
+          <div class="flex items-center gap-3.5">
+            <!-- 원형 등급 배지 -->
+            <div id="gradeBadgeBox" class="w-16 h-16 rounded-2xl bg-slate-800/90 border-2 border-slate-700 flex flex-col items-center justify-center shrink-0">
+              <span id="swingGradeText" class="text-2xl font-black text-slate-400">-</span>
+              <span class="text-[10px] font-semibold text-slate-400">GRADE</span>
+            </div>
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span id="swingScoreText" class="text-3xl font-black tracking-tight text-white">--</span>
+                <span class="text-xs text-slate-400 font-medium">/ 100점</span>
+              </div>
+              <p id="swingSummaryStatus" class="text-xs text-slate-400 mt-0.5">첫 스윙을 완료하면 즉시 채점됩니다</p>
+            </div>
+          </div>
+
+          <!-- 음성 다시 듣기 버튼 -->
+          <button id="btnReplayTts" disabled class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 text-xs font-bold text-emerald-300 transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            <span>음성 다시 듣기</span>
+          </button>
+        </div>
+
+        <!-- 원포인트 AI 코칭 결과 -->
+        <div class="mt-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+              <i data-lucide="award" class="w-4 h-4"></i>
+              원포인트 핵심 레슨 (최우선 교정 1순위)
+            </span>
+            <span id="coachSourceTag" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">대기 중</span>
+          </div>
+
+          <div id="coachingBox" class="rounded-xl bg-slate950/90 border border-slate-800 p-3.5">
+            <h4 id="coachHeadline" class="text-sm font-extrabold text-white mb-1">어드레스 정렬 준비</h4>
+            <p id="coachBody" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              전면 카메라 화면 중앙에 전신(머리~무릎)이 보이도록 서서 1.5초간 어드레스를 유지하면 '삐-' 알림음과 함께 자동 분석이 시작됩니다.
+            </p>
+            <div id="coachDrillBox" class="hidden mt-2.5 pt-2.5 border-t border-slate-800/80 flex items-start gap-2 text-xs text-cyan-300">
+              <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5 text-cyan-400"></i>
+              <div>
+                <span class="font-bold">추천 교정 드릴: </span>
+                <span id="coachDrillText"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5대 정밀 생체역학 지표 카드 -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+            <i data-lucide="gauge" class="w-4 h-4 text-cyan-400"></i>
+            5대 생체역학 스윙 지표 (실시간 · 최종값)
+          </h3>
+          <span id="liveMetricModeTag" class="text-[11px] text-slate-400 font-mono">READY</span>
+        </div>
+
+        <!-- 1. 머리 고정력 -->
+        <div class="p-3 rounded-xl bg-slate950/80 border border-slate-800/90">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-200">1. 머리 고정력 (헤드업·상하좌우 편차)</span>
+            <span id="metricHeadBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">대기</span>
+          </div>
+          <div class="flex items-baseline justify-between text-xs mb-1.5">
+            <span class="text-slate-400">어깨너비 대비 이탈률 (허용 ≤ 14%)</span>
+            <span id="metricHeadValue" class="font-mono font-bold text-sm text-white">-- % (-- cm)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="metricHeadBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 2. 골반 스웨이 -->
+        <div class="p-3 rounded-xl bg-slate950/80 border border-slate-800/90">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-200">2. 골반 스웨이 (뒷골반 기준선 이탈)</span>
+            <span id="metricSwayBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">대기</span>
+          </div>
+          <div class="flex items-baseline justify-between text-xs mb-1.5">
+            <span class="text-slate-400">골반 박스 외곽 침범률 (허용 ≤ 12%)</span>
+            <span id="metricSwayValue" class="font-mono font-bold text-sm text-white">-- %</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="metricSwayBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 3. 리드암 펴짐 각도 -->
+        <div class="p-3 rounded-xl bg-slate950/80 border border-slate-800/90">
+          <div class="flex items-center justify-between mb-1">
+            <span id="leadArmTitle" class="text-xs font-bold text-slate-200">3. 리드암(왼팔) 펴짐 각도</span>
+            <span id="metricArmBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">대기</span>
+          </div>
+          <div class="flex items-baseline justify-between text-xs mb-1.5">
+            <span class="text-slate-400">탑·임팩트 어깨-팔꿈치-손목 (권장 ≥ 160°)</span>
+            <span id="metricArmValue" class="font-mono font-bold text-sm text-white">-- °</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="metricArmBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 4. 리버스 피벗 -->
+        <div class="p-3 rounded-xl bg-slate950/80 border border-slate-800/90">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-200">4. 상체 축 & 리버스 피벗 (백스윙 탑)</span>
+            <span id="metricSpineBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">대기</span>
+          </div>
+          <div class="flex items-baseline justify-between text-xs mb-1.5">
+            <span class="text-slate-400">목표 방향 상체 역기울기 각도 (허용 ≤ 6°)</span>
+            <span id="metricSpineValue" class="font-mono font-bold text-sm text-white">-- °</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="metricSpineBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 5. 스윙 템포 비율 -->
+        <div class="p-3 rounded-xl bg-slate950/80 border border-slate-800/90">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-200">5. 스윙 템포 리듬 (백스윙 : 다운스윙)</span>
+            <span id="metricTempoBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">대기</span>
+          </div>
+          <div class="flex items-baseline justify-between text-xs mb-1.5">
+            <span class="text-slate-400">투어 프로 이상적 비율 3.0 : 1</span>
+            <span id="metricTempoValue" class="font-mono font-bold text-sm text-white">-- : 1</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="metricTempoBar" class="h-full bg-cyan-400 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 갤럭시 사용 팁 카드 -->
+      <div class="glass-panel rounded-2xl p-3.5 text-xs text-slate-400 leading-relaxed">
+        <div class="font-bold text-slate-200 mb-1 flex items-center gap-1.5">
+          <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
+          갤럭시 타석 거치 가이드 (Face-On 정면 기준)
+        </div>
+        스마트폰을 허리~가슴 높이 거치대에 세우고 약 <strong class="text-slate-200">2~2.5m 앞</strong>에서 정면을 바라보고 어드레스하세요. 크롬/삼성인터넷 메뉴의 <strong class="text-slate-200">'홈 화면에 추가'</strong>를 누르면 전체화면 앱처럼 사용할 수 있습니다.
+      </div>
+    </section>
+  </main>
+
+  <!-- 스냅샷 확대 모달 -->
+  <div id="snapshotModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-xl w-full overflow-hidden border border-slate-700 shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="modalPhaseTitle" class="text-sm font-bold text-white">구간 스냅샷</h3>
+        <button id="btnCloseModal" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-3 bg-slate950">
+        <img id="modalSnapImg" alt="확대 스냅샷" class="w-full rounded-xl object-contain max-h-[65vh]" />
+      </div>
+      <div id="modalSnapDesc" class="px-4 py-3 text-xs text-slate-300 border-t border-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- 로컬 스윙 히스토리 슬라이드 드로어 -->
+  <div id="historyDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md bg-slate900 h-full border-l border-slate-800 flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="history" class="w-5 h-5 text-amber-400"></i>
+          <div>
+            <h2 class="text-base font-bold text-white">로컬 스윙 히스토리</h2>
+            <p class="text-[11px] text-slate-400">기기 내부 저장소(localStorage)에만 보관됨</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnClearHistory" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 text-xs font-semibold">
+            전체 삭제
+          </button>
+          <button id="btnCloseHistory" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 누적 통계 요약 -->
+      <div class="p-3.5 bg-slate950/70 border-b border-slate-800 grid grid-cols-3 gap-2 text-center">
+        <div class="p-2 rounded-xl bg-slate900 border border-slate-800">
+          <div class="text-[11px] text-slate-400">총 분석 스윙</div>
+          <div id="statTotalSwings" class="text-lg font-black text-white">0회</div>
+        </div>
+        <div class="p-2 rounded-xl bg-slate900 border border-slate-800">
+          <div class="text-[11px] text-slate-400">평균 점수</div>
+          <div id="statAvgScore" class="text-lg font-black text-emerald-400">--점</div>
+        </div>
+        <div class="p-2 rounded-xl bg-slate900 border border-slate-800">
+          <div class="text-[11px] text-slate-400">최고 점수</div>
+          <div id="statBestScore" class="text-lg font-black text-cyan-400">--점</div>
+        </div>
+      </div>
+
+      <!-- 기록 리스트 -->
+      <div id="historyListContainer" class="flex-1 overflow-y-auto p-3.5 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 메인 ES Module 스크립트 -->
+  <script type="module">
+    import {
+      PoseLandmarker,
+      FilesetResolver
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 1. 전역 앱 상태 및 설정 상수
+    // =========================================================================
+    const STORAGE_KEY = 'galaxy_golf_ai_history_v1';
+
+    const STATE = {
+      WAITING: 'WAITING',             // 골퍼 대기 중
+      ADDRESS_HOLD: 'ADDRESS_HOLD',   // 어드레스 정지 카운트다운 (1.5초)
+      READY_LOCKED: 'READY_LOCKED',   // 기준점 락온 완료 (백스윙 시작 대기)
+      BACKSWING: 'BACKSWING',         // 백스윙 진행 중
+      DOWNSWING: 'DOWNSWING',         // 다운스윙 ~ 임팩트 ~ 팔로우스루 진행 중
+      RESULT: 'RESULT'                // 스윙 완료 & 리포트/TTS 브리핑 상태
+    };
+
+    const app = {
+      poseLandmarker: null,
+      poseDelegate: 'LOADING',
+      hasGeminiNano: false,
+      lmApi: null,
+
+      // 카메라 & 시뮬레이션 상태
+      cameraActive: false,
+      facingMode: 'user', // 'user'(전면 거울모드) | 'environment'(후면)
+      stream: null,
+      simActive: false,
+      simType: 'pro',     // 'pro' | 'sway' | 'headup'
+      simStartTime: 0,
+
+      // 골퍼 설정
+      handedness: 'right', // 'right' (우타) | 'left' (좌타)
+      ttsEnabled: true,
+      lastSpokenText: '',
+
+      // 최근 유효 포즈 캐시 (수동 기준점 즉시 캡처용)
+      lastValidFeat: null,
+
+      // 상태 머신 변수
+      machineState: STATE.WAITING,
+      addressHoldStart: 0,
+      addressHoldProgress: 0,
+      prevStableAnchor: null,
+      resultTimestamp: 0,
+
+      // 어드레스 기준선 (락온 시 저장되는 정규화 좌표 0~1)
+      baseline: null,
+
+      // 현재 스윙 누적 트래킹 데이터
+      swingData: null,
+      handTrail: [],
+
+      // 스냅샷 데이터 URL
+      snapshots: {
+        address: { url: null, desc: '' },
+        top: { url: null, desc: '' },
+        impact: { url: null, desc: '' }
+      },
+
+      // FPS 측정
+      frameCount: 0,
+      lastFpsTime: performance.now(),
+      lastVideoTime: -1
+    };
+
+    // DOM 참조
+    const dom = {
+      video: document.getElementById('webcamVideo'),
+      canvas: document.getElementById('visionCanvas'),
+      startOverlay: document.getElementById('startOverlay'),
+      cameraErrorBox: document.getElementById('cameraErrorBox'),
+
+      poseDot: document.getElementById('poseDot'),
+      poseStatusText: document.getElementById('poseStatusText'),
+      llmStatusText: document.getElementById('llmStatusText'),
+
+      stateIndicatorDot: document.getElementById('stateIndicatorDot'),
+      stateTitle: document.getElementById('stateTitle'),
+      stateSubtitle: document.getElementById('stateSubtitle'),
+      liveAlertPill: document.getElementById('liveAlertPill'),
+      fpsCounter: document.getElementById('fpsCounter'),
+      camModeLabel: document.getElementById('camModeLabel'),
+
+      btnStartCameraHero: document.getElementById('btnStartCameraHero'),
+      btnStartSimHero: document.getElementById('btnStartSimHero'),
+      btnToggleCamera: document.getElementById('btnToggleCamera'),
+      btnCameraLabel: document.getElementById('btnCameraLabel'),
+      btnSwitchFacing: document.getElementById('btnSwitchFacing'),
+      facingLabel: document.getElementById('facingLabel'),
+      btnLockAddressNow: document.getElementById('btnLockAddressNow'),
+      btnResetGuide: document.getElementById('btnResetGuide'),
+      btnHandedness: document.getElementById('btnHandedness'),
+      handednessLabel: document.getElementById('handednessLabel'),
+      leadArmTitle: document.getElementById('leadArmTitle'),
+      btnTtsToggle: document.getElementById('btnTtsToggle'),
+      ttsLabel: document.getElementById('ttsLabel'),
+      btnReplayTts: document.getElementById('btnReplayTts'),
+
+      // 점수 & 코칭 DOM
+      gradeBadgeBox: document.getElementById('gradeBadgeBox'),
+      swingGradeText: document.getElementById('swingGradeText'),
+      swingScoreText: document.getElementById('swingScoreText'),
+      swingSummaryStatus: document.getElementById('swingSummaryStatus'),
+      coachSourceTag: document.getElementById('coachSourceTag'),
+      coachHeadline: document.getElementById('coachHeadline'),
+      coachBody: document.getElementById('coachBody'),
+      coachDrillBox: document.getElementById('coachDrillBox'),
+      coachDrillText: document.getElementById('coachDrillText'),
+      liveMetricModeTag: document.getElementById('liveMetricModeTag'),
+
+      // 5대 지표 DOM
+      metricHeadBadge: document.getElementById('metricHeadBadge'),
+      metricHeadValue: document.getElementById('metricHeadValue'),
+      metricHeadBar: document.getElementById('metricHeadBar'),
+      metricSwayBadge: document.getElementById('metricSwayBadge'),
+      metricSwayValue: document.getElementById('metricSwayValue'),
+      metricSwayBar: document.getElementById('metricSwayBar'),
+      metricArmBadge: document.getElementById('metricArmBadge'),
+      metricArmValue: document.getElementById('metricArmValue'),
+      metricArmBar: document.getElementById('metricArmBar'),
+      metricSpineBadge: document.getElementById('metricSpineBadge'),
+      metricSpineValue: document.getElementById('metricSpineValue'),
+      metricSpineBar: document.getElementById('metricSpineBar'),
+      metricTempoBadge: document.getElementById('metricTempoBadge'),
+      metricTempoValue: document.getElementById('metricTempoValue'),
+      metricTempoBar: document.getElementById('metricTempoBar'),
+
+      // 스냅샷 DOM
+      snapAddressImg: document.getElementById('snapAddressImg'),
+      snapAddressEmpty: document.getElementById('snapAddressEmpty'),
+      snapAddressTag: document.getElementById('snapAddressTag'),
+      snapTopImg: document.getElementById('snapTopImg'),
+      snapTopEmpty: document.getElementById('snapTopEmpty'),
+      snapTopTag: document.getElementById('snapTopTag'),
+      snapImpactImg: document.getElementById('snapImpactImg'),
+      snapImpactEmpty: document.getElementById('snapImpactEmpty'),
+      snapImpactTag: document.getElementById('snapImpactTag'),
+
+      // 모달 & 히스토리 DOM
+      snapshotModal: document.getElementById('snapshotModal'),
+      modalPhaseTitle: document.getElementById('modalPhaseTitle'),
+      modalSnapImg: document.getElementById('modalSnapImg'),
+      modalSnapDesc: document.getElementById('modalSnapDesc'),
+      btnCloseModal: document.getElementById('btnCloseModal'),
+
+      btnOpenHistory: document.getElementById('btnOpenHistory'),
+      historyCountBadge: document.getElementById('historyCountBadge'),
+      historyDrawerBackdrop: document.getElementById('historyDrawerBackdrop'),
+      btnCloseHistory: document.getElementById('btnCloseHistory'),
+      btnClearHistory: document.getElementById('btnClearHistory'),
+      historyListContainer: document.getElementById('historyListContainer'),
+      statTotalSwings: document.getElementById('statTotalSwings'),
+      statAvgScore: document.getElementById('statAvgScore'),
+      statBestScore: document.getElementById('statBestScore')
+    };
+
+    const ctx = dom.canvas.getContext('2d');
+
+    // =========================================================================
+    // 2. Web Audio 효과음 합성기 (100% 로컬 비프음)
+    // =========================================================================
+    let audioCtx = null;
+    function playBeep(type = 'lock') {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'lock') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(980, now + 0.09);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'complete') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.11);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.33);
+        }
+      } catch (e) {
+        // 브라우저 오디오 자동재생 정책 대기 시 무시
+      }
+    }
+
+    // =========================================================================
+    // 3. 한국어 TTS 음성 코칭 엔진
+    // =========================================================================
+    function speakKorean(text, force = false) {
+      if (!text) return;
+      app.lastSpokenText = text;
+      dom.btnReplayTts.disabled = false;
+
+      if (!app.ttsEnabled && !force) return;
+      if (!('speechSynthesis' in window)) return;
+
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ko-KR';
+        utter.rate = 1.04;
+        utter.pitch = 1.0;
+
+        const voices = window.speechSynthesis.getVoices();
+        const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('ko'));
+        if (koVoice) utter.voice = koVoice;
+
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        console.warn('TTS 출력 실패:', err);
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    // =========================================================================
+    // 4. 온디바이스 AI 초기화 (MediaPipe Pose GPU + Gemini Nano 감지)
+    // =========================================================================
+    async function initPoseLandmarker() {
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+
+        try {
+          app.poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+              delegate: "GPU"
+            },
+            runningMode: "VIDEO",
+            numPoses: 1,
+            minPoseDetectionConfidence: 0.55,
+            minPosePresenceConfidence: 0.55,
+            minTrackingConfidence: 0.55
+          });
+          app.poseDelegate = 'GPU';
+          dom.poseDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          dom.poseStatusText.textContent = 'GPU Pose 활성';
+        } catch (gpuErr) {
+          console.warn('GPU delegate 전환 폴백:', gpuErr);
+          app.poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+              delegate: "CPU"
+            },
+            runningMode: "VIDEO",
+            numPoses: 1
+          });
+          app.poseDelegate = 'CPU';
+          dom.poseDot.className = 'w-2 h-2 rounded-full bg-cyan-400';
+          dom.poseStatusText.textContent = 'CPU Pose 활성';
+        }
+      } catch (err) {
+        console.error('MediaPipe Pose 로드 오류:', err);
+        dom.poseDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        dom.poseStatusText.textContent = '시뮬레이션 대기';
+      }
+    }
+
+    async function detectOnDeviceGeminiNano() {
+      try {
+        const lmApi = window.LanguageModel || (window.ai && window.ai.languageModel);
+        if (lmApi) {
+          let avail = 'no';
+          if (typeof lmApi.availability === 'function') {
+            avail = await lmApi.availability();
+          } else if (typeof lmApi.capabilities === 'function') {
+            const caps = await lmApi.capabilities();
+            avail = caps?.available || 'no';
+          }
+
+          if (avail === 'readily' || avail === 'available') {
+            app.hasGeminiNano = true;
+            app.lmApi = lmApi;
+            dom.llmStatusText.textContent = 'Gemini Nano 온디바이스 연결됨';
+            return;
+          }
+        }
+      } catch (e) {
+        // 미지원 시 로컬 전문가 규칙 매트릭스 구동
+      }
+      app.hasGeminiNano = false;
+      dom.llmStatusText.textContent = '로컬 프로 코칭 엔진 활성';
+    }
+
+    // =========================================================================
+    // 5. 카메라 구동 및 전환
+    // =========================================================================
+    async function startCamera() {
+      stopSimulation();
+      stopCameraStream();
+      dom.cameraErrorBox.classList.add('hidden');
+
+      try {
+        const constraints = {
+          audio: false,
+          video: {
+            facingMode: { ideal: app.facingMode },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            frameRate: { ideal: 60, min: 24 }
+          }
+        };
+
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        app.stream = stream;
+        dom.video.srcObject = stream;
+        await dom.video.play();
+
+        app.cameraActive = true;
+        app.lastVideoTime = -1;
+        dom.startOverlay.classList.add('hidden');
+        dom.btnCameraLabel.textContent = '카메라 끄기';
+        dom.facingLabel.textContent = app.facingMode === 'user' ? '전면(거울)' : '후면(일반)';
+        dom.camModeLabel.textContent = app.facingMode === 'user' ? '전면 거울모드' : '후면 카메라';
+
+        resetSwingMachine();
+        setBannerState(STATE.WAITING, '카메라 앞에 서서 어드레스 해주세요', '전신이 보이도록 서서 1.5초간 정지하면 자동 락온됩니다');
+      } catch (err) {
+        console.error('카메라 접근 오류:', err);
+        dom.cameraErrorBox.textContent = '카메라 권한이 거부되었거나 카메라가 없는 기기입니다. 권한을 허용하거나 우측 [시뮬레이션 즉시 체험]으로 테스트해 보세요.';
+        dom.cameraErrorBox.classList.remove('hidden');
+      }
+    }
+
+    function stopCameraStream() {
+      if (app.stream) {
+        app.stream.getTracks().forEach(t => t.stop());
+        app.stream = null;
+      }
+      app.cameraActive = false;
+      dom.btnCameraLabel.textContent = '카메라 켜기';
+    }
+
+    // =========================================================================
+    // 6. 가상 골퍼 시뮬레이션 생성기 (즉시 테스트용 33개 관절 모션)
+    // =========================================================================
+    function startSimulation(type = 'pro') {
+      stopCameraStream();
+      app.simActive = true;
+      app.simType = type;
+      app.simStartTime = performance.now();
+      dom.startOverlay.classList.add('hidden');
+
+      const labelMap = {
+        pro: '시뮬레이션 (정상 프로)',
+        sway: '시뮬레이션 (스웨이 오류)',
+        headup: '시뮬레이션 (헤드업·치킨윙)'
+      };
+      dom.camModeLabel.textContent = labelMap[type] || '시뮬레이션';
+      resetSwingMachine();
+    }
+
+    function stopSimulation() {
+      app.simActive = false;
+    }
+
+    function generateSimulatedLandmarks(now) {
+      const elapsed = (now - app.simStartTime) / 1000;
+      const cycle = elapsed % 7.5;
+
+      const isRight = app.handedness === 'right';
+      const dir = isRight ? 1 : -1;
+
+      let headX = 0.50;
+      let headY = 0.24;
+      const shoulderHalf = 0.095;
+      const hipHalf = 0.068;
+
+      let shoulderCenterX = 0.50;
+      let shoulderCenterY = 0.35;
+      let hipCenterX = 0.50;
+      let hipCenterY = 0.56;
+
+      let handAngle = Math.PI * 0.5;
+      let leadElbowBend = 0;
+
+      if (cycle < 1.9) {
+        // 어드레스 유지 (1.5초 카운트다운 및 자동 락온 유도)
+        const breathe = Math.sin(cycle * 3) * 0.0012;
+        headY += breathe;
+        handAngle = Math.PI * 0.5;
+      } else if (cycle < 2.8) {
+        // 백스윙 (0.90초)
+        const p = (cycle - 1.9) / 0.90;
+        const ease = 0.5 - 0.5 * Math.cos(Math.PI * p);
+        handAngle = (Math.PI * 0.5) - dir * ease * (Math.PI * 0.78);
+
+        if (app.simType === 'sway') {
+          hipCenterX += dir * ease * 0.046;
+          shoulderCenterX += dir * ease * 0.015;
+          headX += dir * ease * 0.020;
+        } else if (app.simType === 'headup') {
+          headY -= ease * 0.036;
+          shoulderCenterY -= ease * 0.022;
+          leadElbowBend = ease * 0.075;
+        } else {
+          shoulderCenterX += dir * ease * 0.012;
+          hipCenterX -= dir * ease * 0.003;
+        }
+      } else if (cycle < 3.1) {
+        // 다운스윙 ~ 임팩트 (0.30초 -> 백스윙 0.90초 대비 정확히 3.0 : 1 템포)
+        const p = (cycle - 2.8) / 0.30;
+        const ease = p * p;
+        handAngle = (Math.PI * 0.5 - dir * Math.PI * 0.78) + dir * ease * (Math.PI * 0.78);
+
+        if (app.simType === 'sway') {
+          hipCenterX += dir * (1 - ease) * 0.046 - dir * ease * 0.008;
+          shoulderCenterX += dir * (1 - ease) * 0.015;
+        } else if (app.simType === 'headup') {
+          headY -= 0.048;
+          shoulderCenterY -= 0.030;
+          leadElbowBend = 0.095;
+        } else {
+          hipCenterX -= dir * ease * 0.018;
+          shoulderCenterX += dir * 0.014;
+        }
+      } else if (cycle < 4.5) {
+        // 팔로우스루 ~ 피니시 안정화
+        const p = Math.min(1, (cycle - 3.1) / 0.55);
+        const ease = 1 - Math.pow(1 - p, 3);
+        handAngle = (Math.PI * 0.5) + dir * ease * (Math.PI * 0.76);
+        hipCenterX -= dir * ease * 0.024;
+        if (app.simType === 'headup') {
+          headY -= 0.044 * (1 - p * 0.4);
+          leadElbowBend = 0.08 * (1 - p * 0.3);
+        }
+      } else {
+        // 결과 브리핑 대기 구간
+        handAngle = Math.PI * 0.5;
+      }
+
+      const lm = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0.98 }));
+
+      lm[0] = { x: headX, y: headY, z: 0, visibility: 0.99 };
+      lm[7] = { x: headX - 0.025, y: headY, z: 0, visibility: 0.95 };
+      lm[8] = { x: headX + 0.025, y: headY, z: 0, visibility: 0.95 };
+
+      lm[11] = { x: shoulderCenterX - shoulderHalf, y: shoulderCenterY, z: 0, visibility: 0.99 };
+      lm[12] = { x: shoulderCenterX + shoulderHalf, y: shoulderCenterY, z: 0, visibility: 0.99 };
+
+      lm[23] = { x: hipCenterX - hipHalf, y: hipCenterY, z: 0, visibility: 0.99 };
+      lm[24] = { x: hipCenterX + hipHalf, y: hipCenterY, z: 0, visibility: 0.99 };
+
+      const armRadius = 0.24;
+      const handsX = shoulderCenterX + Math.cos(handAngle) * armRadius;
+      const handsY = (shoulderCenterY + 0.02) + Math.sin(handAngle) * armRadius;
+
+      const leadShoulder = isRight ? lm[11] : lm[12];
+      const trailShoulder = isRight ? lm[12] : lm[11];
+
+      const midLeadX = (leadShoulder.x + handsX) * 0.5 - dir * (0.010 + leadElbowBend);
+      const midLeadY = (leadShoulder.y + handsY) * 0.5 - leadElbowBend * 0.65;
+
+      const midTrailX = (trailShoulder.x + handsX) * 0.5 + dir * 0.032;
+      const midTrailY = (trailShoulder.y + handsY) * 0.5 + 0.018;
+
+      if (isRight) {
+        lm[13] = { x: midLeadX, y: midLeadY, z: 0, visibility: 0.99 };
+        lm[15] = { x: handsX - 0.008, y: handsY, z: 0, visibility: 0.99 };
+        lm[14] = { x: midTrailX, y: midTrailY, z: 0, visibility: 0.99 };
+        lm[16] = { x: handsX + 0.008, y: handsY, z: 0, visibility: 0.99 };
+      } else {
+        lm[14] = { x: midLeadX, y: midLeadY, z: 0, visibility: 0.99 };
+        lm[16] = { x: handsX + 0.008, y: handsY, z: 0, visibility: 0.99 };
+        lm[13] = { x: midTrailX, y: midTrailY, z: 0, visibility: 0.99 };
+        lm[15] = { x: handsX - 0.008, y: handsY, z: 0, visibility: 0.99 };
+      }
+
+      lm[25] = { x: lm[23].x - 0.012, y: 0.75, z: 0, visibility: 0.96 };
+      lm[26] = { x: lm[24].x + 0.012, y: 0.75, z: 0, visibility: 0.96 };
+      lm[27] = { x: 0.50 - shoulderHalf * 0.95, y: 0.91, z: 0, visibility: 0.95 };
+      lm[28] = { x: 0.50 + shoulderHalf * 0.95, y: 0.91, z: 0, visibility: 0.95 };
+
+      return lm;
+    }
+
+    // =========================================================================
+    // 7. 기하학 및 생체역학 계산 함수
+    // =========================================================================
+    function calcAngleDeg(a, b, c) {
+      const abx = a.x - b.x;
+      const aby = a.y - b.y;
+      const cbx = c.x - b.x;
+      const cby = c.y - b.y;
+      const dot = abx * cbx + aby * cby;
+      const mag = Math.hypot(abx, aby) * Math.hypot(cbx, cby);
+      if (mag < 1e-6) return 180;
+      const cosVal = Math.max(-1, Math.min(1, dot / mag));
+      return (Math.acos(cosVal) * 180) / Math.PI;
+    }
+
+    function normalizeDisplayLandmarks(rawLandmarks, isMirrored) {
+      return rawLandmarks.map(pt => ({
+        x: isMirrored ? 1 - pt.x : pt.x,
+        y: pt.y,
+        z: pt.z || 0,
+        visibility: pt.visibility ?? 1
+      }));
+    }
+
+    function extractPoseFeatures(lm) {
+      const nose = lm[0];
+      const lShoulder = lm[11];
+      const rShoulder = lm[12];
+      const lElbow = lm[13];
+      const rElbow = lm[14];
+      const lWrist = lm[15];
+      const rWrist = lm[16];
+      const lHip = lm[23];
+      const rHip = lm[24];
+
+      const minVis = Math.min(
+        nose.visibility,
+        lShoulder.visibility,
+        rShoulder.visibility,
+        lHip.visibility,
+        rHip.visibility,
+        lWrist.visibility,
+        rWrist.visibility
+      );
+
+      const shoulderCenter = {
+        x: (lShoulder.x + rShoulder.x) * 0.5,
+        y: (lShoulder.y + rShoulder.y) * 0.5
+      };
+      const hipCenter = {
+        x: (lHip.x + rHip.x) * 0.5,
+        y: (lHip.y + rHip.y) * 0.5
+      };
+      const handsCenter = {
+        x: (lWrist.x + rWrist.x) * 0.5,
+        y: (lWrist.y + rWrist.y) * 0.5
+      };
+
+      const shoulderWidth = Math.max(0.06, Math.hypot(rShoulder.x - lShoulder.x, rShoulder.y - lShoulder.y));
+      const hipWidth = Math.max(0.045, Math.abs(rHip.x - lHip.x));
+
+      const leftXHip = Math.min(lHip.x, rHip.x);
+      const rightXHip = Math.max(lHip.x, rHip.x);
+
+      const leadArmAngle = app.handedness === 'right'
+        ? calcAngleDeg(lShoulder, lElbow, lWrist)
+        : calcAngleDeg(rShoulder, rElbow, rWrist);
+
+      const spineDx = shoulderCenter.x - hipCenter.x;
+      const spineDy = Math.max(0.05, hipCenter.y - shoulderCenter.y);
+      const spineTiltDeg = (Math.atan2(spineDx, spineDy) * 180) / Math.PI;
+
+      return {
+        valid: minVis > 0.45,
+        lm,
+        nose,
+        shoulderCenter,
+        hipCenter,
+        handsCenter,
+        shoulderWidth,
+        hipWidth,
+        leftXHip,
+        rightXHip,
+        leadArmAngle,
+        spineTiltDeg
+      };
+    }
+
+    function computeLiveMetrics(feat, baseline) {
+      if (!baseline) return null;
+
+      // 1) 머리 이동률 (어깨너비 대비 % 및 추정 cm)
+      const headDist = Math.hypot(feat.nose.x - baseline.head.x, feat.nose.y - baseline.head.y);
+      const headDriftPct = (headDist / baseline.shoulderWidth) * 100;
+      const headDriftCm = (headDriftPct / 100) * 41;
+
+      // 2) 골반 스웨이 비율
+      const isMirroredView = app.simActive || app.facingMode === 'user';
+      const trailGoesRight = (app.handedness === 'right' && isMirroredView) || (app.handedness === 'left' && !isMirroredView);
+
+      let trailHipOverflow = 0;
+      if (trailGoesRight) {
+        trailHipOverflow = Math.max(0, feat.rightXHip - baseline.pelvisRightX);
+      } else {
+        trailHipOverflow = Math.max(0, baseline.pelvisLeftX - feat.leftXHip);
+      }
+      const swayPct = (trailHipOverflow / baseline.hipWidth) * 100;
+
+      // 3) 리버스 피벗 각도
+      const deltaTilt = feat.spineTiltDeg - baseline.spineTiltDeg;
+      const reverseTiltDeg = trailGoesRight
+        ? Math.max(0, -deltaTilt)
+        : Math.max(0, deltaTilt);
+
+      return {
+        headDriftPct,
+        headDriftCm,
+        swayPct,
+        leadArmAngle: feat.leadArmAngle,
+        reverseTiltDeg,
+        trailGoesRight
+      };
+    }
+
+    // =========================================================================
+    // 8. 핸즈프리 스윙 감지 상태 머신 (State Machine)
+    // =========================================================================
+    function setBannerState(state, title, subtitle) {
+      app.machineState = state;
+      dom.stateTitle.textContent = title;
+      dom.stateSubtitle.textContent = subtitle;
+
+      const dotColors = {
+        [STATE.WAITING]: 'w-3 h-3 rounded-full bg-slate-400 shrink-0',
+        [STATE.ADDRESS_HOLD]: 'w-3 h-3 rounded-full bg-amber-400 animate-ping shrink-0',
+        [STATE.READY_LOCKED]: 'w-3 h-3 rounded-full bg-emerald-400 shrink-0',
+        [STATE.BACKSWING]: 'w-3 h-3 rounded-full bg-cyan-400 animate-pulse shrink-0',
+        [STATE.DOWNSWING]: 'w-3 h-3 rounded-full bg-amber-400 animate-pulse shrink-0',
+        [STATE.RESULT]: 'w-3 h-3 rounded-full bg-emerald-400 shrink-0'
+      };
+      dom.stateIndicatorDot.className = dotColors[state] || dotColors[STATE.WAITING];
+    }
+
+    function resetSwingMachine() {
+      app.baseline = null;
+      app.swingData = null;
+      app.handTrail = [];
+      app.addressHoldStart = 0;
+      app.addressHoldProgress = 0;
+      app.prevStableAnchor = null;
+      dom.liveAlertPill.classList.add('hidden');
+      setBannerState(STATE.WAITING, '어드레스 자세를 잡아주세요', '손을 자연스럽게 내리고 1.5초 정지 시 기준선 자동 락온');
+    }
+
+    function lockBaselineFromFeature(feat, now) {
+      app.baseline = {
+        head: { ...feat.nose },
+        headRadius: Math.max(0.048, feat.shoulderWidth * 0.42),
+        shoulderCenter: { ...feat.shoulderCenter },
+        hipCenter: { ...feat.hipCenter },
+        handsAddress: { ...feat.handsCenter },
+        shoulderWidth: feat.shoulderWidth,
+        hipWidth: feat.hipWidth,
+        pelvisLeftX: feat.leftXHip - feat.hipWidth * 0.04,
+        pelvisRightX: feat.rightXHip + feat.hipWidth * 0.04,
+        spineTiltDeg: feat.spineTiltDeg
+      };
+
+      app.handTrail = [];
+      app.swingData = {
+        backswingStartTime: 0,
+        topTime: 0,
+        impactTime: 0,
+        minHandY: feat.handsCenter.y,
+        topCaptured: false,
+        impactCaptured: false,
+        maxHeadDriftPct: 0,
+        maxHeadDriftCm: 0,
+        maxSwayPct: 0,
+        topLeadArmAngle: feat.leadArmAngle,
+        impactLeadArmAngle: feat.leadArmAngle,
+        minLeadArmAngle: feat.leadArmAngle,
+        topReverseTiltDeg: 0
+      };
+
+      playBeep('lock');
+      setBannerState(STATE.READY_LOCKED, '어드레스 락온 완료! 스윙을 시작하세요', '백스윙 움직임이 감지되면 자동으로 궤적과 각도를 기록합니다');
+
+      // 어드레스 스냅샷 즉시 저장 (다음 렌더 프레임 직후 캡처되도록 예약)
+      requestAnimationFrame(() => {
+        capturePhaseSnapshot('address', `척추각 ${Math.abs(feat.spineTiltDeg).toFixed(1)}°`);
+      });
+    }
+
+    function capturePhaseSnapshot(phase, tagText) {
+      try {
+        const dataUrl = dom.canvas.toDataURL('image/jpeg', 0.82);
+        app.snapshots[phase] = { url: dataUrl, desc: tagText };
+
+        if (phase === 'address') {
+          dom.snapAddressImg.src = dataUrl;
+          dom.snapAddressImg.classList.remove('hidden');
+          dom.snapAddressEmpty.classList.add('hidden');
+          dom.snapAddressTag.textContent = tagText;
+        } else if (phase === 'top') {
+          dom.snapTopImg.src = dataUrl;
+          dom.snapTopImg.classList.remove('hidden');
+          dom.snapTopEmpty.classList.add('hidden');
+          dom.snapTopTag.textContent = tagText;
+        } else if (phase === 'impact') {
+          dom.snapImpactImg.src = dataUrl;
+          dom.snapImpactImg.classList.remove('hidden');
+          dom.snapImpactEmpty.classList.add('hidden');
+          dom.snapImpactTag.textContent = tagText;
+        }
+      } catch (e) {
+        console.warn('스냅샷 캡처 오류:', e);
+      }
+    }
+
+    function updateSwingStateMachine(feat, now) {
+      if (!feat || !feat.valid) {
+        app.addressHoldProgress = 0;
+        if (app.machineState === STATE.ADDRESS_HOLD) {
+          setBannerState(STATE.WAITING, '전신이 화면 안에 들어오도록 서주세요', '머리·어깨·골반·손목이 화면에 보여야 정확히 분석됩니다');
+        }
+        return null;
+      }
+
+      app.lastValidFeat = feat;
+
+      // 어드레스 자세 조건: 양 손목이 어깨보다 아래(골반 근처)에 있고 양손이 모아진 상태
+      const lWrist = feat.lm[15];
+      const rWrist = feat.lm[16];
+      const handsTogether = Math.hypot(lWrist.x - rWrist.x, lWrist.y - rWrist.y) < feat.shoulderWidth * 0.95;
+      const handsLow = feat.handsCenter.y > feat.shoulderCenter.y + feat.shoulderWidth * 0.55;
+
+      // 1) 결과 브리핑 표시 후 3.6초 경과 & 어드레스 복귀 시 자동 재준비
+      if (app.machineState === STATE.RESULT) {
+        if (now - app.resultTimestamp > 3600 && handsLow && handsTogether) {
+          app.baseline = null;
+          app.handTrail = [];
+          app.addressHoldStart = now;
+          app.prevStableAnchor = { ...feat.nose, hx: feat.handsCenter.x, hy: feat.handsCenter.y };
+          setBannerState(STATE.ADDRESS_HOLD, '다음 스윙 어드레스 정렬 중...', '1.5초간 정지 자세를 유지하세요');
+        }
+        return app.baseline ? computeLiveMetrics(feat, app.baseline) : null;
+      }
+
+      // 2) WAITING 또는 ADDRESS_HOLD: 1.5초 안정성 체크
+      if (app.machineState === STATE.WAITING || app.machineState === STATE.ADDRESS_HOLD) {
+        if (handsLow && handsTogether) {
+          if (!app.prevStableAnchor) {
+            app.prevStableAnchor = { x: feat.nose.x, y: feat.nose.y, hx: feat.handsCenter.x, hy: feat.handsCenter.y };
+            app.addressHoldStart = now;
+          }
+          const moveDelta = Math.hypot(feat.nose.x - app.prevStableAnchor.x, feat.nose.y - app.prevStableAnchor.y) +
+                            Math.hypot(feat.handsCenter.x - app.prevStableAnchor.hx, feat.handsCenter.y - app.prevStableAnchor.hy);
+
+          if (moveDelta < 0.038) {
+            const heldMs = now - app.addressHoldStart;
+            app.addressHoldProgress = Math.min(1, heldMs / 1500);
+            setBannerState(
+              STATE.ADDRESS_HOLD,
+              `어드레스 자동 락온 중 (${Math.ceil((1500 - heldMs) / 100) / 10}초)`,
+              '움직이지 말고 잠시만 유지해 주세요'
+            );
+
+            if (heldMs >= 1500) {
+              app.addressHoldProgress = 0;
+              lockBaselineFromFeature(feat, now);
+            }
+          } else {
+            // 움직임 발생 시 앵커 갱신
+            app.prevStableAnchor = { x: feat.nose.x, y: feat.nose.y, hx: feat.handsCenter.x, hy: feat.handsCenter.y };
+            app.addressHoldStart = now;
+            app.addressHoldProgress = 0.08;
+          }
+        } else {
+          app.addressHoldProgress = 0;
+          app.prevStableAnchor = null;
+          if (app.machineState === STATE.ADDRESS_HOLD) {
+            setBannerState(STATE.WAITING, '어드레스 자세를 잡아주세요', '양손을 모으고 허리 아래에 어드레스 셋업해 주세요');
+          }
+        }
+        return null;
+      }
+
+      // 이후 상태는 baseline이 존재함
+      const live = computeLiveMetrics(feat, app.baseline);
+
+      // 실시간 UI 경고 배지 갱신
+      if (live.swayPct > 13) {
+        dom.liveAlertPill.textContent = `골반 스웨이 주의 (${live.swayPct.toFixed(0)}%)`;
+        dom.liveAlertPill.classList.remove('hidden');
+      } else if (live.headDriftPct > 15) {
+        dom.liveAlertPill.textContent = `헤드업 주의 (${live.headDriftCm.toFixed(1)}cm 이탈)`;
+        dom.liveAlertPill.classList.remove('hidden');
+      } else {
+        dom.liveAlertPill.classList.add('hidden');
+      }
+
+      const isMirroredView = app.simActive || app.facingMode === 'user';
+      const trailGoesRight = (app.handedness === 'right' && isMirroredView) || (app.handedness === 'left' && !isMirroredView);
+
+      // 3) READY_LOCKED -> 백스윙 시작 감지
+      if (app.machineState === STATE.READY_LOCKED) {
+        const handRise = app.baseline.handsAddress.y - feat.handsCenter.y;
+        const handSideMove = trailGoesRight
+          ? (feat.handsCenter.x - app.baseline.handsAddress.x)
+          : (app.baseline.handsAddress.x - feat.handsCenter.x);
+
+        if (handRise > app.baseline.shoulderWidth * 0.32 && handSideMove > app.baseline.shoulderWidth * 0.18) {
+          app.swingData.backswingStartTime = now - 60; // 초기 테이크어웨이 보정
+          app.swingData.minHandY = feat.handsCenter.y;
+          app.handTrail = [{ x: app.baseline.handsAddress.x, y: app.baseline.handsAddress.y, phase: 'back' }];
+          setBannerState(STATE.BACKSWING, '백스윙 추적 중...', '백스윙 탑 정점과 축 회전을 기록하고 있습니다');
+        }
+        return live;
+      }
+
+      // 4) BACKSWING 진행 중 -> 백스윙 탑 정점 갱신 및 다운스윙 전환 감지
+      if (app.machineState === STATE.BACKSWING) {
+        app.handTrail.push({ x: feat.handsCenter.x, y: feat.handsCenter.y, phase: 'back' });
+        if (app.handTrail.length > 90) app.handTrail.shift();
+
+        app.swingData.maxHeadDriftPct = Math.max(app.swingData.maxHeadDriftPct, live.headDriftPct);
+        app.swingData.maxHeadDriftCm = Math.max(app.swingData.maxHeadDriftCm, live.headDriftCm);
+        app.swingData.maxSwayPct = Math.max(app.swingData.maxSwayPct, live.swayPct);
+        app.swingData.topReverseTiltDeg = Math.max(app.swingData.topReverseTiltDeg, live.reverseTiltDeg);
+
+        // 손목이 가장 높이 올라간 순간 = 백스윙 탑(Top of Backswing)
+        if (feat.handsCenter.y <= app.swingData.minHandY) {
+          app.swingData.minHandY = feat.handsCenter.y;
+          app.swingData.topTime = now;
+          app.swingData.topLeadArmAngle = live.leadArmAngle;
+        }
+
+        // 정점 대비 손목이 아래로 내려오기 시작하면 다운스윙 전환! (단 최소 어깨 근처까지는 올라간 유효 스윙만)
+        const reachedValidTop = app.swingData.minHandY < app.baseline.shoulderCenter.y + app.baseline.shoulderWidth * 0.45;
+        const dropFromTop = feat.handsCenter.y - app.swingData.minHandY;
+
+        if (reachedValidTop && dropFromTop > app.baseline.shoulderWidth * 0.22) {
+          if (!app.swingData.topCaptured) {
+            app.swingData.topCaptured = true;
+            capturePhaseSnapshot('top', `팔각도 ${app.swingData.topLeadArmAngle.toFixed(0)}°`);
+          }
+          setBannerState(STATE.DOWNSWING, '다운스윙 & 임팩트 통과!', '임팩트 순간의 축 유지와 템포를 측정합니다');
+        } else if (now - app.swingData.backswingStartTime > 3500) {
+          // 백스윙 도중 취소한 경우 리셋
+          setBannerState(STATE.READY_LOCKED, '어드레스 락온 유지 중', '다시 편하게 백스윙을 시작해 주세요');
+          app.handTrail = [];
+        }
+        return live;
+      }
+
+      // 5) DOWNSWING ~ IMPACT ~ FINISH 완료 판별
+      if (app.machineState === STATE.DOWNSWING) {
+        app.handTrail.push({ x: feat.handsCenter.x, y: feat.handsCenter.y, phase: 'down' });
+        if (app.handTrail.length > 110) app.handTrail.shift();
+
+        app.swingData.maxHeadDriftPct = Math.max(app.swingData.maxHeadDriftPct, live.headDriftPct);
+        app.swingData.maxHeadDriftCm = Math.max(app.swingData.maxHeadDriftCm, live.headDriftCm);
+        app.swingData.maxSwayPct = Math.max(app.swingData.maxSwayPct, live.swayPct);
+        app.swingData.minLeadArmAngle = Math.min(app.swingData.minLeadArmAngle, live.leadArmAngle);
+
+        // 임팩트 순간 통과 판별: 손목이 어드레스 최저점 높이 부근에 근접하거나 목표 방향 중앙선을 통과할 때
+        const crossedImpactZone =
+          feat.handsCenter.y >= app.baseline.handsAddress.y - app.baseline.shoulderWidth * 0.38 ||
+          (trailGoesRight
+            ? feat.handsCenter.x <= app.baseline.hipCenter.x
+            : feat.handsCenter.x >= app.baseline.hipCenter.x);
+
+        if (!app.swingData.impactCaptured && crossedImpactZone) {
+          app.swingData.impactCaptured = true;
+          app.swingData.impactTime = now;
+          app.swingData.impactLeadArmAngle = live.leadArmAngle;
+          capturePhaseSnapshot('impact', `편차 ${live.headDriftCm.toFixed(1)}cm`);
+        }
+
+        // 팔로우스루 완료 판별: 임팩트 이후 0.35초 경과 또는 손이 목표 방향 어깨 위로 피니시 상승 시
+        const passedFollowThrough =
+          (app.swingData.impactCaptured && now - app.swingData.impactTime > 360) ||
+          (now - app.swingData.topTime > 950);
+
+        if (passedFollowThrough) {
+          if (!app.swingData.impactCaptured) {
+            app.swingData.impactTime = now;
+            app.swingData.impactLeadArmAngle = live.leadArmAngle;
+            capturePhaseSnapshot('impact', `편차 ${live.headDriftCm.toFixed(1)}cm`);
+          }
+          finalizeSwingAnalysis(now);
+        }
+        return live;
+      }
+
+      return live;
+    }
+
+    // =========================================================================
+    // 9. 최종 스윙 채점 + 원포인트 코칭 생성 (Gemini Nano 연동 & 로컬 규칙 매트릭스)
+    // =========================================================================
+    async function finalizeSwingAnalysis(now) {
+      app.resultTimestamp = now;
+      playBeep('complete');
+
+      const sd = app.swingData;
+      const backMs = Math.max(250, sd.topTime - sd.backswingStartTime);
+      const downMs = Math.max(130, sd.impactTime - sd.topTime);
+      const tempoRatio = Math.min(6.0, Math.max(1.0, backMs / downMs));
+
+      const evalLeadArm = Math.min(sd.topLeadArmAngle, sd.impactLeadArmAngle);
+
+      const summary = {
+        headDriftPct: sd.maxHeadDriftPct,
+        headDriftCm: sd.maxHeadDriftCm,
+        swayPct: sd.maxSwayPct,
+        leadArmAngle: evalLeadArm,
+        reverseTiltDeg: sd.topReverseTiltDeg,
+        tempoRatio
+      };
+
+      // 각 항목별 감점 계산 (100점 만점)
+      const penHead = Math.max(0, (summary.headDriftPct - 11) * 1.6);
+      const penSway = Math.max(0, (summary.swayPct - 9) * 1.9);
+      const penArm = Math.max(0, (162 - summary.leadArmAngle) * 1.15);
+      const penSpine = Math.max(0, (summary.reverseTiltDeg - 4.5) * 2.2);
+      const penTempo = Math.max(0, (Math.abs(summary.tempoRatio - 3.0) - 0.35) * 11);
+
+      const rawScore = 100 - (penHead + penSway + penArm + penSpine + penTempo);
+      const score = Math.round(Math.max(42, Math.min(99, rawScore)));
+
+      let grade = 'S';
+      if (score < 90) grade = 'A';
+      if (score < 80) grade = 'B';
+      if (score < 68) grade = 'C';
+
+      // 대시보드 수치 확정 반영
+      dom.liveMetricModeTag.textContent = 'FINAL RESULT';
+      renderMetricsPanel(summary, true);
+
+      // 오차가 가장 큰 최우선 교정 1순위 판별
+      const armName = app.handedness === 'right' ? '왼팔' : '오른팔';
+      const trailFootName = app.handedness === 'right' ? '오른발' : '왼발';
+
+      const issues = [
+        {
+          key: 'sway',
+          severity: penSway,
+          headline: `백스윙 골반 스웨이 발생 (${summary.swayPct.toFixed(0)}% 이탈)`,
+          body: `백스윙 과정에서 골반이 기준선 바깥으로 밀려나며 회전축이 무너졌습니다. 체중이 발 바깥쪽으로 빠지면 정타 확률이 급격히 떨어집니다.`,
+          drill: `${trailFootName} 안쪽에 가상의 벽이 있다고 상상하고, 어드레스 때 무릎 각도를 유지한 채 제자리에서 골반을 뒤로 돌려보세요.`,
+          tts: `스윙 점수 ${score}점입니다. 백스윙에서 골반이 옆으로 밀리는 스웨이가 감지되었습니다. ${trailFootName} 안쪽으로 지면을 단단히 밟고 제자리에서 골반을 회전해 보세요.`
+        },
+        {
+          key: 'head',
+          severity: penHead,
+          headline: `스윙 중 머리 축 이탈·헤드업 (약 ${summary.headDriftCm.toFixed(1)}cm 이동)`,
+          body: `어드레스 때 고정한 머리 원에서 상하·좌우로 약 ${summary.headDriftCm.toFixed(1)}cm 벗어났습니다. 임팩트 전 상체가 먼저 들리면 탑볼이나 슬라이스가 유발됩니다.`,
+          drill: `임팩트 후 공이 있던 빈 잔디를 0.5초 더 본다는 느낌으로 시선을 고정하고 어깨가 턱 아래로 지나가게 스윙해 보세요.`,
+          tts: `스윙 점수 ${score}점입니다. 임팩트 구간에서 머리가 약 ${summary.headDriftCm.toFixed(0)}센티미터 움직이는 헤드업이 발생했습니다. 공이 있던 자리를 끝까지 보고 스윙해 보세요.`
+        },
+        {
+          key: 'arm',
+          severity: penArm,
+          headline: `리드암(${armName}) 굽힘·치킨윙 감지 (${summary.leadArmAngle.toFixed(0)}°)`,
+          body: `백스윙 탑 또는 임팩트 순간 ${armName} 각도가 ${summary.leadArmAngle.toFixed(0)}도로 좁혀졌습니다. 스윙 아크가 작아져 비거리 손실과 방향성 오류가 발생합니다.`,
+          drill: `양 겨드랑이에 수건을 살짝 끼운 느낌으로 몸통과 팔의 삼각형을 유지하며 ${armName}을 160도 이상 길게 뻗어주세요.`,
+          tts: `스윙 점수 ${score}점입니다. 스윙 중 ${armName}이 ${summary.leadArmAngle.toFixed(0)}도로 굽혀졌습니다. 양팔 삼각형을 유지하며 아크를 더 크게 만들어 보세요.`
+        },
+        {
+          key: 'spine',
+          severity: penSpine,
+          headline: `백스윙 탑 리버스 피벗 (${summary.reverseTiltDeg.toFixed(1)}° 역기울기)`,
+          body: `백스윙 탑에서 상체가 오히려 목표 방향으로 ${summary.reverseTiltDeg.toFixed(1)}도 역쏠림했습니다. 다운스윙 시 가파른 찍어치기나 뒷땅의 원인이 됩니다.`,
+          drill: `어드레스 때 척추를 목표 반대쪽으로 약 5도 기울여 셋업하고, 백스윙 탑에서 등 뒤가 목표를 향하도록 충분히 회전하세요.`,
+          tts: `스윙 점수 ${score}점입니다. 백스윙 탑에서 상체가 목표 쪽으로 쏠리는 리버스 피벗이 나타났습니다. 백스윙 때 체중을 안쪽 뒤꿈치에 실어보세요.`
+        },
+        {
+          key: 'tempo',
+          severity: penTempo,
+          headline: `스윙 템포 리듬 조절 필요 (${summary.tempoRatio.toFixed(1)} : 1)`,
+          body: summary.tempoRatio < 2.5
+            ? `백스윙 대비 다운스윙 전환이 너무 급합니다 (${summary.tempoRatio.toFixed(1)} 대 1). 백스윙 탑에서 0.1초 여유를 두면 하체 리드가 살아납니다.`
+            : `백스윙이 다소 느리거나 다운스윙 가속이 부족합니다 (${summary.tempoRatio.toFixed(1)} 대 1). 투어 프로 기준 3 대 1 리듬을 의식해 보세요.`,
+          drill: `마음속으로 백스윙에 '하나-둘-셋', 임팩트에 '넷!' 구호를 맞추며 3 대 1 리듬 빈스윙을 3회 반복해 보세요.`,
+          tts: `스윙 점수 ${score}점입니다. 현재 스윙 템포는 ${summary.tempoRatio.toFixed(1)} 대 1입니다. 백스윙 탑에서 한 템포 여유를 두고 3 대 1 리듬을 만들어 보세요.`
+        }
+      ];
+
+      issues.sort((a, b) => b.severity - a.severity);
+      const topIssue = issues[0];
+
+      let finalCoaching = null;
+      if (topIssue.severity < 5.5) {
+        finalCoaching = {
+          headline: `투어 프로급 밸런스 달성! (템포 ${summary.tempoRatio.toFixed(1)} : 1)`,
+          body: `머리 고정(${summary.headDriftCm.toFixed(1)}cm 이내), 골반 박스 유지, ${armName} 펴짐(${summary.leadArmAngle.toFixed(0)}°) 모두 이상적인 범위 안에 들어왔습니다.`,
+          drill: `현재의 하체 지지력과 3 대 1 스윙 리듬감을 그대로 유지하며 피니시까지 2초간 밸런스를 잡아보세요.`,
+          tts: `나이스 스윙! 종합 점수 ${score}점, ${grade}등급입니다. 머리 고정과 골반 회전축, ${summary.tempoRatio.toFixed(1)} 대 1 템포까지 매우 훌륭합니다.`,
+          source: '로컬 프로 코칭 엔진'
+        };
+      } else {
+        finalCoaching = {
+          headline: topIssue.headline,
+          body: topIssue.body,
+          drill: topIssue.drill,
+          tts: topIssue.tts,
+          source: '로컬 프로 코칭 엔진'
+        };
+      }
+
+      // 갤럭시 브라우저 내장 Gemini Nano가 실제로 사용 가능한 경우 로컬 온디바이스 생성 시도
+      if (app.hasGeminiNano && app.lmApi) {
+        try {
+          const session = await app.lmApi.create({
+            systemPrompt: "당신은 한국어 KPGA 투어 프로 골프 코치입니다. 측정된 스윙 데이터에서 가장 중요한 원포인트 교정 조언을 2문장 이내로 간결하고 친절하게 한국어로 답하세요."
+          });
+          const prompt = `점수:${score}점, 머리이탈:${summary.headDriftCm.toFixed(1)}cm, 골반스웨이:${summary.swayPct.toFixed(0)}%, 리드암각도:${summary.leadArmAngle.toFixed(0)}도, 템포:${summary.tempoRatio.toFixed(1)}:1. 핵심 교정 포인트:${finalCoaching.headline}`;
+          const aiText = await session.prompt(prompt);
+          if (aiText && aiText.trim().length > 10) {
+            finalCoaching.body = aiText.trim();
+            finalCoaching.tts = `스윙 점수 ${score}점입니다. ${aiText.trim()}`;
+            finalCoaching.source = 'Galaxy On-Device Gemini Nano';
+          }
+          if (typeof session.destroy === 'function') session.destroy();
+        } catch (nanoErr) {
+          console.warn('Gemini Nano 추론 폴백:', nanoErr);
+        }
+      }
+
+      // 결과 UI 업데이트
+      updateScoreAndCoachUI(score, grade, finalCoaching);
+      setBannerState(STATE.RESULT, `분석 완료: ${score}점 (${grade}등급)`, '다시 어드레스 자세를 잡으면 다음 스윙을 자동 준비합니다');
+
+      // 로컬 히스토리 저장
+      saveSwingRecord({
+        id: Date.now(),
+        timestamp: new Date().toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        score,
+        grade,
+        tempo: `${summary.tempoRatio.toFixed(1)}:1`,
+        headline: finalCoaching.headline
+      });
+
+      // 한국어 TTS 음성 브리핑 실행
+      speakKorean(finalCoaching.tts);
+    }
+
+    function updateScoreAndCoachUI(score, grade, coaching) {
+      dom.swingScoreText.textContent = score;
+      dom.swingGradeText.textContent = grade;
+      dom.swingSummaryStatus.textContent = score >= 88
+        ? '매우 안정적인 스윙 메커니즘입니다'
+        : '아래 1순위 교정 포인트에만 집중해 보세요';
+
+      const gradeStyleMap = {
+        S: 'w-16 h-16 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex flex-col items-center justify-center shrink-0 text-emerald-300',
+        A: 'w-16 h-16 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400 flex flex-col items-center justify-center shrink-0 text-cyan-300',
+        B: 'w-16 h-16 rounded-2xl bg-amber-500/20 border-2 border-amber-400 flex flex-col items-center justify-center shrink-0 text-amber-300',
+        C: 'w-16 h-16 rounded-2xl bg-red-500/20 border-2 border-red-400 flex flex-col items-center justify-center shrink-0 text-red-300'
+      };
+      dom.gradeBadgeBox.className = gradeStyleMap[grade] || gradeStyleMap.B;
+      dom.swingGradeText.className = 'text-2xl font-black';
+
+      dom.coachSourceTag.textContent = coaching.source;
+      dom.coachHeadline.textContent = coaching.headline;
+      dom.coachBody.textContent = coaching.body;
+      dom.coachDrillText.textContent = coaching.drill;
+      dom.coachDrillBox.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 10. 5대 지표 대시보드 업데이트
+    // =========================================================================
+    function setBadgeStatus(el, ok, goodText = '정상', warnText = '주의') {
+      if (ok) {
+        el.textContent = goodText;
+        el.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else {
+        el.textContent = warnText;
+        el.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30';
+      }
+    }
+
+    function renderMetricsPanel(metrics, isFinal = false) {
+      if (!metrics) return;
+
+      // 1. 머리 고정력
+      const headOk = metrics.headDriftPct <= 14;
+      dom.metricHeadValue.textContent = `${metrics.headDriftPct.toFixed(1)}% (${metrics.headDriftCm.toFixed(1)}cm)`;
+      setBadgeStatus(dom.metricHeadBadge, headOk, '고정 양호', '헤드업 주의');
+      dom.metricHeadBar.style.width = `${Math.min(100, (metrics.headDriftPct / 30) * 100)}%`;
+      dom.metricHeadBar.className = `h-full transition-all duration-150 ${headOk ? 'bg-emerald-500' : 'bg-red-500'}`;
+
+      // 2. 골반 스웨이
+      const swayOk = metrics.swayPct <= 12;
+      dom.metricSwayValue.textContent = `${metrics.swayPct.toFixed(1)}%`;
+      setBadgeStatus(dom.metricSwayBadge, swayOk, '회전 안정', '스웨이 감지');
+      dom.metricSwayBar.style.width = `${Math.min(100, (metrics.swayPct / 28) * 100)}%`;
+      dom.metricSwayBar.className = `h-full transition-all duration-150 ${swayOk ? 'bg-emerald-500' : 'bg-red-500'}`;
+
+      // 3. 리드암 각도
+      const armOk = metrics.leadArmAngle >= 160;
+      dom.metricArmValue.textContent = `${metrics.leadArmAngle.toFixed(0)}°`;
+      setBadgeStatus(dom.metricArmBadge, armOk, '펴짐 우수', '치킨윙 주의');
+      dom.metricArmBar.style.width = `${Math.min(100, Math.max(10, ((metrics.leadArmAngle - 100) / 80) * 100))}%`;
+      dom.metricArmBar.className = `h-full transition-all duration-150 ${armOk ? 'bg-emerald-500' : 'bg-amber-500'}`;
+
+      // 4. 리버스 피벗
+      const spineOk = metrics.reverseTiltDeg <= 6.0;
+      dom.metricSpineValue.textContent = `${metrics.reverseTiltDeg.toFixed(1)}°`;
+      setBadgeStatus(dom.metricSpineBadge, spineOk, '척추축 정상', '역기울기');
+      dom.metricSpineBar.style.width = `${Math.min(100, (metrics.reverseTiltDeg / 16) * 100)}%`;
+      dom.metricSpineBar.className = `h-full transition-all duration-150 ${spineOk ? 'bg-emerald-500' : 'bg-red-500'}`;
+
+      // 5. 스윙 템포 (최종 완료 시에만 확정 비율 갱신)
+      if (isFinal && typeof metrics.tempoRatio === 'number') {
+        const tempoOk = Math.abs(metrics.tempoRatio - 3.0) <= 0.55;
+        dom.metricTempoValue.textContent = `${metrics.tempoRatio.toFixed(2)} : 1`;
+        setBadgeStatus(dom.metricTempoBadge, tempoOk, '투어 리듬', '리듬 교정');
+        const tempoPct = Math.max(15, Math.min(100, (metrics.tempoRatio / 4.5) * 100));
+        dom.metricTempoBar.style.width = `${tempoPct}%`;
+        dom.metricTempoBar.className = `h-full transition-all duration-200 ${tempoOk ? 'bg-emerald-500' : 'bg-amber-400'}`;
+      }
+    }
+
+    // =========================================================================
+    // 11. 캔버스 오버레이 그래픽 렌더링 (2m 거리 시인성 최적화)
+    // =========================================================================
+    function renderVisionOverlay(W, H, feat, live) {
+      // 1) 어드레스 기준선(머리 원 + 척추 중심축 + 골반 스웨이 제한선) 렌더링
+      if (app.baseline) {
+        const b = app.baseline;
+        const headWarn = live && live.headDriftPct > 14;
+        const swayWarn = live && live.swayPct > 12;
+
+        // 골반 스웨이 박스 (좌/우 수직 제한선)
+        const pTopY = (b.hipCenter.y - 0.14) * H;
+        const pBotY = Math.min(H - 15, (b.hipCenter.y + 0.22) * H);
+        const pLeftX = b.pelvisLeftX * W;
+        const pRightX = b.pelvisRightX * W;
+
+        ctx.save();
+        // 골반 박스 내부 은은한 영역
+        ctx.fillStyle = swayWarn ? 'rgba(239, 68, 68, 0.14)' : 'rgba(16, 185, 129, 0.08)';
+        ctx.fillRect(pLeftX, pTopY, pRightX - pLeftX, pBotY - pTopY);
+
+        // 좌/우 골반 제한 벽
+        ctx.lineWidth = swayWarn ? 4 : 2.5;
+        ctx.strokeStyle = swayWarn ? '#EF4444' : '#10B981';
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(pLeftX, pTopY);
+        ctx.lineTo(pLeftX, pBotY);
+        ctx.moveTo(pRightX, pTopY);
+        ctx.lineTo(pRightX, pBotY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 골반 제한선 라벨
+        ctx.font = 'bold 12px Pretendard, sans-serif';
+        ctx.fillStyle = swayWarn ? '#FCA5A5' : '#6EE7B7';
+        ctx.fillText('PELVIS BOX', pLeftX + 6, pTopY - 6);
+
+        // 척추 중심 기준선 (어드레스 시 머리~골반 연결선)
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(b.head.x * W, b.head.y * H);
+        ctx.lineTo(b.hipCenter.x * W, b.hipCenter.y * H);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 머리 고정 원 (Head Circle)
+        const hx = b.head.x * W;
+        const hy = b.head.y * H;
+        const hr = b.headRadius * W;
+
+        ctx.beginPath();
+        ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+        ctx.fillStyle = headWarn ? 'rgba(239, 68, 68, 0.22)' : 'rgba(16, 185, 129, 0.14)';
+        ctx.fill();
+        ctx.lineWidth = headWarn ? 4 : 3;
+        ctx.strokeStyle = headWarn ? '#EF4444' : '#10B981';
+        ctx.stroke();
+
+        // 머리 편차 텍스트
+        if (live) {
+          ctx.font = 'bold 12px Pretendard, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = headWarn ? '#FCA5A5' : '#A7F3D0';
+          ctx.fillText(`HEAD ${live.headDriftCm.toFixed(1)}cm`, hx, hy - hr - 8);
+          ctx.textAlign = 'left';
+        }
+        ctx.restore();
+      }
+
+      // 2) 손목 스윙 궤적 잔상 (Hand Path Trail)
+      if (app.handTrail.length > 1) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        for (let i = 1; i < app.handTrail.length; i++) {
+          const p0 = app.handTrail[i - 1];
+          const p1 = app.handTrail[i];
+          ctx.beginPath();
+          ctx.moveTo(p0.x * W, p0.y * H);
+          ctx.lineTo(p1.x * W, p1.y * H);
+          ctx.lineWidth = p1.phase === 'down' ? 5.5 : 4;
+          ctx.strokeStyle = p1.phase === 'down' ? '#F59E0B' : '#06B6D4';
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      if (!feat || !feat.valid) return;
+      const lm = feat.lm;
+
+      // 3) 어드레스 1.5초 홀드 원형 프로그레스 게이지
+      if (app.machineState === STATE.ADDRESS_HOLD && app.addressHoldProgress > 0) {
+        const cx = feat.nose.x * W;
+        const cy = feat.nose.y * H;
+        const r = Math.max(36, feat.shoulderWidth * W * 0.48);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * app.addressHoldProgress);
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#F59E0B';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4) 핵심 관절 스켈레톤 렌더링
+      const connections = [
+        [11, 12], // 어깨
+        [11, 23], [12, 24], [23, 24], // 몸통
+        [11, 13], [13, 15], // 왼팔
+        [12, 14], [14, 16], // 오른팔
+        [23, 25], [25, 27], // 왼다리
+        [24, 26], [26, 28]  // 오른다리
+      ];
+
+      ctx.save();
+      connections.forEach(([i, j]) => {
+        const a = lm[i];
+        const b = lm[j];
+        if ((a.visibility ?? 1) < 0.35 || (b.visibility ?? 1) < 0.35) return;
+
+        // 리드암 강조 색상
+        const isLeadArmSeg = (app.handedness === 'right' && (i === 11 || i === 13) && (j === 13 || j === 15)) ||
+                             (app.handedness === 'left' && (i === 12 || i === 14) && (j === 14 || j === 16));
+
+        ctx.beginPath();
+        ctx.moveTo(a.x * W, a.y * H);
+        ctx.lineTo(b.x * W, b.y * H);
+
+        if (isLeadArmSeg) {
+          const armGood = feat.leadArmAngle >= 160;
+          ctx.lineWidth = 4.5;
+          ctx.strokeStyle = armGood ? '#10B981' : '#F59E0B';
+        } else {
+          ctx.lineWidth = 2.8;
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+        }
+        ctx.stroke();
+      });
+
+      // 현재 척추 라인 강조
+      ctx.beginPath();
+      ctx.moveTo(feat.shoulderCenter.x * W, feat.shoulderCenter.y * H);
+      ctx.lineTo(feat.hipCenter.x * W, feat.hipCenter.y * H);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = (live && live.reverseTiltDeg > 6) ? '#EF4444' : '#38BDF8';
+      ctx.stroke();
+
+      // 주요 관절 포인트 점 표시
+      const keyJoints = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26];
+      keyJoints.forEach(idx => {
+        const pt = lm[idx];
+        if ((pt.visibility ?? 1) < 0.35) return;
+        ctx.beginPath();
+        ctx.arc(pt.x * W, pt.y * H, idx === 0 ? 5.5 : 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = idx === 0 ? '#10B981' : '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#0F172A';
+        ctx.stroke();
+      });
+
+      // 리드암 팔꿈치 옆 실시간 각도 라벨
+      const elbowPt = app.handedness === 'right' ? lm[13] : lm[14];
+      const ex = elbowPt.x * W + 12;
+      const ey = elbowPt.y * H - 8;
+      ctx.font = 'bold 13px Pretendard, monospace';
+      ctx.fillStyle = 'rgba(11, 15, 20, 0.78)';
+      ctx.fillRect(ex - 4, ey - 14, 48, 20);
+      ctx.fillStyle = feat.leadArmAngle >= 160 ? '#34D399' : '#FBBF24';
+      ctx.fillText(`${feat.leadArmAngle.toFixed(0)}°`, ex, ey);
+
+      ctx.restore();
+    }
+
+    function drawSimulationBackground(W, H) {
+      // 다크 애슬레틱 타석 그리드 배경
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, '#0F172A');
+      grad.addColorStop(0.72, '#131C2E');
+      grad.addColorStop(1, '#0B1512');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 원근 타석 매트 라인
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.14)';
+      ctx.lineWidth = 1;
+      const horizonY = H * 0.78;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(W, horizonY);
+      ctx.stroke();
+
+      for (let i = -4; i <= 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5 + i * (W * 0.08), horizonY);
+        ctx.lineTo(W * 0.5 + i * (W * 0.22), H);
+        ctx.stroke();
+      }
+
+      // 골프공 표시
+      ctx.beginPath();
+      ctx.arc(W * 0.5, H * 0.91, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // 12. 메인 실시간 루프 (requestAnimationFrame)
+    // =========================================================================
+    function mainLoop(now) {
+      // FPS 계산
+      app.frameCount++;
+      if (now - app.lastFpsTime >= 500) {
+        const fps = Math.round((app.frameCount * 1000) / (now - app.lastFpsTime));
+        dom.fpsCounter.textContent = (app.cameraActive || app.simActive) ? `${fps} FPS` : '-- FPS';
+        app.frameCount = 0;
+        app.lastFpsTime = now;
+      }
+
+      // 캔버스 내부 해상도 동기화
+      const rect = dom.canvas.getBoundingClientRect();
+      const targetW = Math.max(480, Math.round(rect.width));
+      const targetH = Math.max(360, Math.round(rect.height));
+      if (dom.canvas.width !== targetW || dom.canvas.height !== targetH) {
+        dom.canvas.width = targetW;
+        dom.canvas.height = targetH;
+      }
+      const W = dom.canvas.width;
+      const H = dom.canvas.height;
+
+      if (app.cameraActive && dom.video.readyState >= 2) {
+        const vw = dom.video.videoWidth || 1280;
+        const vh = dom.video.videoHeight || 720;
+
+        // object-cover 비율 계산
+        const scale = Math.max(W / vw, H / vh);
+        const drawW = vw * scale;
+        const drawH = vh * scale;
+        const offsetX = (W - drawW) * 0.5;
+        const offsetY = (H - drawH) * 0.5;
+
+        const isMirror = app.facingMode === 'user';
+        ctx.save();
+        if (isMirror) {
+          ctx.translate(W, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(dom.video, offsetX, offsetY, drawW, drawH);
+        ctx.restore();
+
+        // MediaPipe Pose 추론
+        let displayLandmarks = null;
+        if (app.poseLandmarker && dom.video.currentTime !== app.lastVideoTime) {
+          app.lastVideoTime = dom.video.currentTime;
+          try {
+            const result = app.poseLandmarker.detectForVideo(dom.video, now);
+            if (result.landmarks && result.landmarks.length > 0) {
+              // 원본 비디오 좌표 -> object-cover 크롭 보정 및 거울 반전 적용
+              displayLandmarks = result.landmarks[0].map(pt => {
+                const rawX = isMirror ? (1 - pt.x) : pt.x;
+                const px = (rawX * drawW + offsetX) / W;
+                const py = (pt.y * drawH + offsetY) / H;
+                return { x: px, y: py, z: pt.z || 0, visibility: pt.visibility ?? 1 };
+              });
+              app.cachedCameraLandmarks = displayLandmarks;
+            } else {
+              app.cachedCameraLandmarks = null;
+            }
+          } catch (inferErr) {
+            console.warn('프레임 추론 건너뜀:', inferErr);
+          }
+        } else {
+          displayLandmarks = app.cachedCameraLandmarks || null;
+        }
+
+        const feat = displayLandmarks ? extractPoseFeatures(displayLandmarks) : null;
+        const live = updateSwingStateMachine(feat, now);
+
+        if (live && app.machineState !== STATE.RESULT) {
+          dom.liveMetricModeTag.textContent = 'LIVE TRACKING';
+          renderMetricsPanel(live, false);
+        }
+        renderVisionOverlay(W, H, feat
+```
