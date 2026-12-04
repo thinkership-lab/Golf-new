@@ -60,7 +60,6 @@
       overflow-x: hidden;
     }
 
-    /* Layout: Mobile Camera-First, Desktop Split */
     .app-shell {
       display: flex;
       flex-direction: column;
@@ -125,7 +124,7 @@
       height: 30px;
       padding: 0 12px;
       border-radius: var(--shape-full);
-      background: rgba(23, 29, 26, 0.82);
+      background: rgba(23, 29, 26, 0.84);
       border: 1px solid rgba(190, 201, 194, 0.16);
       color: var(--md-sys-color-on-surface);
       font-size: 12px;
@@ -141,7 +140,7 @@
       background: var(--md-sys-color-outline);
     }
 
-    .status-chip.hold .status-dot { background: var(--md-sys-color-tertiary); box-shadow: 0 0 8px var(--md-sys-color-tertiary); }
+    .status-chip.armed .status-dot { background: var(--md-sys-color-tertiary); box-shadow: 0 0 8px var(--md-sys-color-tertiary); }
     .status-chip.active .status-dot { background: var(--md-sys-color-primary); box-shadow: 0 0 8px var(--md-sys-color-primary); }
     .status-chip.result .status-dot { background: #7DD3FC; box-shadow: 0 0 8px #7DD3FC; }
 
@@ -199,7 +198,7 @@
       max-width: 96%;
       padding: 6px 14px;
       border-radius: var(--shape-full);
-      background: rgba(28, 35, 31, 0.86);
+      background: rgba(28, 35, 31, 0.88);
       border: 1px solid rgba(190, 201, 194, 0.16);
       color: var(--md-sys-color-on-surface);
       font-size: 12px;
@@ -207,6 +206,13 @@
       text-align: center;
       backdrop-filter: blur(12px);
       pointer-events: none;
+    }
+
+    .hud-toast.ready-toast {
+      background: rgba(0, 81, 56, 0.92);
+      border-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary-container);
+      font-weight: 700;
     }
 
     .hud-toast.warn {
@@ -387,7 +393,6 @@
       .drag-handle { display: none; }
     }
 
-    /* M3 Tonal Cards */
     .m3-card {
       background: var(--md-sys-color-surface-container);
       border-radius: var(--shape-lg);
@@ -447,7 +452,6 @@
 
     .drill-pill strong { color: var(--md-sys-color-primary); }
 
-    /* M3 Segmented Button Bar */
     .m3-segmented {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -479,7 +483,6 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Metrics Grid */
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -505,7 +508,6 @@
     .m-val { font-size: 16px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
     .m-sub { font-size: 11px; color: var(--md-sys-color-on-surface-variant); margin-top: 1px; }
 
-    /* Snapshots */
     .snap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .snap-card {
       background: var(--md-sys-color-surface-container-high);
@@ -526,7 +528,6 @@
     }
     .snap-cap { font-size: 11px; font-weight: 600; padding: 6px 4px; color: var(--md-sys-color-on-surface-variant); }
 
-    /* History */
     .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
     .history-row {
       display: flex;
@@ -561,7 +562,7 @@
       <div class="top-scrim">
         <div id="statePill" class="status-chip">
           <span class="status-dot"></span>
-          <span id="stateText">대기 중</span>
+          <span id="stateText">제스처 대기</span>
         </div>
         <div class="top-right-chips">
           <span id="badgeWake" class="mini-chip">화면유지 OFF</span>
@@ -573,12 +574,12 @@
       <!-- Bottom Floating Toast + Compact Buttons -->
       <div class="bottom-scrim">
         <div id="hudAlert" class="hud-toast">
-          전신이 보이게 2m 떨어져 어드레스 자세를 1.2초 유지하세요
+          정면을 보고 손을 가슴 중앙까지 올렸다 내리면 "레디"와 함께 시작됩니다
         </div>
         <div class="compact-toolbar">
-          <button id="btnCaptureAddr" class="m3-btn filled" title="기준점 즉시 캡처">
+          <button id="btnCaptureAddr" class="m3-btn filled" title="수동 레디(즉시 시작)">
             <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.94 3A8.99 8.99 0 0 0 13 3.06V1h-2v2.06A8.99 8.99 0 0 0 3.06 11H1v2h2.06A8.99 8.99 0 0 0 11 20.94V23h2v-2.06A8.99 8.99 0 0 0 20.94 13H23v-2h-2.06ZM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg>
-            기준고정
+            수동 레디
           </button>
           <button id="btnFlipCam" class="m3-btn icon-only" title="전/후면 카메라 전환">
             <svg viewBox="0 0 24 24"><path d="M20 4h-3.17L15 2H9L7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-5 11.5V13H9v2.5L5.5 12 9 8.5V11h6V8.5l3.5 3.5-3.5 3.5Z"/></svg>
@@ -591,7 +592,7 @@
           <button id="btnReplayTTS" class="m3-btn icon-only" title="코칭 음성 다시 듣기">
             <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8Z"/></svg>
           </button>
-          <button id="btnResetState" class="m3-btn icon-only" title="대기 상태 초기화">
+          <button id="btnResetState" class="m3-btn icon-only" title="초기화">
             <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
           </button>
         </div>
@@ -605,7 +606,7 @@
           </div>
           <h1 class="hero-title">AI Golf Swing Coach</h1>
           <p class="hero-desc">
-            100% 로컬 3D 관절 추적 · 화면 자동 꺼짐 방지 · 실시간 음성 코칭
+            정면을 보고 클럽(손)을 <strong>가슴 중앙까지 올렸다 내리면</strong> 언제든 "레디" 음성과 함께 새로 시작합니다.
           </p>
           <button id="btnStartCam" class="m3-btn filled hero-cta">
             <svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"/></svg>
@@ -623,7 +624,6 @@
     <section class="sheet-section">
       <div class="drag-handle"></div>
 
-      <!-- Coaching Summary Card -->
       <div class="m3-card">
         <div class="card-top">
           <span class="card-label">원포인트 AI 코칭</span>
@@ -636,17 +636,16 @@
             <div id="gradeScore" class="grade-num">--점</div>
           </div>
           <div style="flex:1;min-width:0;">
-            <div id="coachTitle" class="coach-title">스윙을 감지하면 핵심 1가지를 교정합니다</div>
-            <p id="coachText" class="coach-body">카메라를 켜고 어드레스 자세를 유지하거나 아래 시뮬레이션으로 테스트해 보세요.</p>
+            <div id="coachTitle" class="coach-title">가슴 중앙 제스처로 스윙을 시작하세요</div>
+            <p id="coachText" class="coach-body">정면을 보고 양손을 가슴 중앙 원까지 올렸다 어드레스로 내리면 "레디" 안내가 나옵니다.</p>
           </div>
         </div>
 
         <div id="drillBox" class="drill-pill">
-          <strong>추천 드릴:</strong> 초록색 머리 고정 원 안에 얼굴이 머물도록 천천히 백스윙 리듬을 맞춰보세요.
+          <strong>사용 팁:</strong> 이전 스윙 결과가 떠 있어도 언제든 가슴 중앙으로 손을 올렸다 내리면 즉시 새 스윙으로 초기화됩니다.
         </div>
       </div>
 
-      <!-- Segmented Tabs Card -->
       <div class="m3-card">
         <div class="m3-segmented">
           <button class="seg-btn active" data-tab="metrics">5대 지표</button>
@@ -657,9 +656,9 @@
         <div id="tab-metrics" class="tab-pane active">
           <div class="metrics-grid">
             <div id="mHead" class="metric-tile">
-              <div class="m-label">머리 고정력</div>
+              <div class="m-label">머리 축 안정성</div>
               <div id="vHead" class="m-val">--</div>
-              <div id="sHead" class="m-sub">기준 18% 이하</div>
+              <div id="sHead" class="m-sub">관용 기준 32% 이하</div>
             </div>
             <div id="mSway" class="metric-tile">
               <div class="m-label">골반 스웨이</div>
@@ -710,7 +709,6 @@
         </div>
       </div>
 
-      <!-- Compact Simulation Test Strip -->
       <div class="sim-strip">
         <span style="font-size:12px;color:var(--md-sys-color-on-surface-variant);font-weight:600;">테스트 모드</span>
         <div style="display:flex;gap:6px;">
@@ -749,6 +747,7 @@
       poseLandmarker: null,
       stream: null,
       wakeLock: null,
+      audioCtx: null,
       facingMode: "user",
       handedness: "right",
       voiceEnabled: true,
@@ -761,11 +760,17 @@
       lastWorldLm: null,
       drawRect: { dx: 0, dy: 0, dw: 480, dh: 640 },
 
+      // States: WAITING | READY_SETTLE | SWING_ACTIVE | RESULT
       state: "WAITING",
-      holdStart: 0,
-      prevAnchor: null,
+      settleStart: 0,
       addressRef: null,
 
+      // Universal Chest-Raise -> Lower Gesture Tracker
+      gestureStage: "IDLE", // IDLE | ENTERING_CHEST | ARMED_AT_CHEST
+      chestEnterTime: 0,
+      chestLastSeenTime: 0,
+
+      // Swing Window Metrics
       swingStartTime: 0,
       topTime: 0,
       impactTime: 0,
@@ -780,16 +785,15 @@
       topLeadArmAngle: 165,
       reversePivotAngle: 0,
       snapshots: { addr: null, top: null, impact: null },
-      resultResetTimer: null,
 
       frameCount: 0,
       fpsTimer: performance.now(),
       lastVideoTime: -1
     };
 
-    const HISTORY_KEY = "galaxy_golf_coach_history_m3";
+    const HISTORY_KEY = "galaxy_golf_coach_history_m3_v3";
 
-    // Screen Wake Lock (Keep Screen Always On while Camera Active)
+    // Screen Wake Lock
     function updateWakeBadge(active) {
       badgeWake.textContent = active ? "화면유지 ON" : "화면유지 OFF";
       badgeWake.classList.toggle("on", active);
@@ -808,9 +812,8 @@
           APP.wakeLock = null;
           updateWakeBadge(false);
         });
-      } catch (err) {
+      } catch (_) {
         updateWakeBadge(false);
-        console.warn("Wake Lock 요청 실패:", err);
       }
     }
 
@@ -828,16 +831,34 @@
       }
     });
 
-    function playBeep(freq = 880, duration = 0.14) {
+    // Audio & Voice Helpers
+    function ensureAudioUnlocked() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ac = new AudioCtx();
+        if (AudioCtx && !APP.audioCtx) APP.audioCtx = new AudioCtx();
+        if (APP.audioCtx && APP.audioCtx.state === "suspended") APP.audioCtx.resume();
+      } catch (_) {}
+
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.getVoices();
+          const silent = new SpeechSynthesisUtterance("");
+          silent.volume = 0;
+          window.speechSynthesis.speak(silent);
+        } catch (_) {}
+      }
+    }
+
+    function playBeep(freq = 880, duration = 0.14) {
+      try {
+        ensureAudioUnlocked();
+        const ac = APP.audioCtx;
+        if (!ac) return;
         const osc = ac.createOscillator();
         const gain = ac.createGain();
         osc.type = "sine";
         osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.15, ac.currentTime);
+        gain.gain.setValueAtTime(0.16, ac.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
         osc.connect(gain);
         gain.connect(ac.destination);
@@ -846,14 +867,15 @@
       } catch (_) {}
     }
 
-    function speakKorean(text) {
-      APP.lastSpeech = text;
+    function speakKorean(text, isReadyCall = false) {
+      if (!isReadyCall) APP.lastSpeech = text;
       if (!APP.voiceEnabled || !("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = "ko-KR";
-        utter.rate = 1.03;
+        utter.rate = isReadyCall ? 1.15 : 1.03;
+        utter.pitch = isReadyCall ? 1.08 : 1.0;
         const voices = window.speechSynthesis.getVoices();
         const koVoice = voices.find(v => v.lang.startsWith("ko"));
         if (koVoice) utter.voice = koVoice;
@@ -910,7 +932,7 @@
           badgePose.classList.add("on");
         }
         return true;
-      } catch (err) {
+      } catch (_) {
         badgePose.textContent = "로드 실패";
         hudAlert.textContent = "Pose 모델 로드 실패. 네트워크를 확인해 주세요.";
         hudAlert.classList.add("warn");
@@ -919,10 +941,11 @@
     }
 
     async function startCamera() {
+      ensureAudioUnlocked();
       startOverlay.classList.add("hidden");
       APP.mode = "camera";
       APP.smoothLm = null;
-      resetSwingState();
+      resetToWaiting();
 
       if (APP.stream) APP.stream.getTracks().forEach(t => t.stop());
 
@@ -941,8 +964,8 @@
         await requestWakeLock();
         resizeCanvas();
         await initPoseModel();
-        setStateUI("WAITING", "어드레스 대기");
-      } catch (err) {
+        setStateUI("WAITING", "제스처 대기");
+      } catch (_) {
         APP.mode = "idle";
         await releaseWakeLock();
         startOverlay.classList.remove("hidden");
@@ -972,6 +995,33 @@
       return Math.hypot((a.x - b.x) * aspect, a.y - b.y);
     }
 
+    // Rotation-tolerant stable head center combining nose + both ears
+    function getStableHeadCenter(lm) {
+      const nose = lm[0];
+      const earL = lm[7], earR = lm[8];
+      if (earL && earR) {
+        const earMidX = (earL.x + earR.x) / 2;
+        const earMidY = (earL.y + earR.y) / 2;
+        return {
+          x: nose.x * 0.4 + earMidX * 0.6,
+          y: nose.y * 0.4 + earMidY * 0.6
+        };
+      }
+      return { x: nose.x, y: nose.y };
+    }
+
+    // Forgiving head deviation: allows natural downward compression/squat much more than upward lift (head-up)
+    function computeForgivingHeadDelta(curHead, refHead, shoulderWidth) {
+      const aspect = getAspect();
+      const dx = (curHead.x - refHead.x) * aspect;
+      const dy = curHead.y - refHead.y; // positive = downward squat, negative = upward lift (head-up)
+
+      // Natural golf compression drops head slightly; weight downward motion at 45%, upward lift at 100%
+      const weightedDy = dy > 0 ? Math.max(0, dy - shoulderWidth * 0.06) * 0.45 : dy;
+      const rawRatio = Math.hypot(dx * 0.85, weightedDy) / shoulderWidth;
+      return rawRatio;
+    }
+
     function angleDeg3D(a, b, c) {
       const v1x = a.x - b.x, v1y = a.y - b.y, v1z = (a.z || 0) - (b.z || 0);
       const v2x = c.x - b.x, v2y = c.y - b.y, v2z = (c.z || 0) - (b.z || 0);
@@ -998,7 +1048,7 @@
     }
 
     function smoothLandmarks(rawLm) {
-      const alpha = 0.48;
+      const alpha = 0.45;
       if (!APP.smoothLm || APP.smoothLm.length !== rawLm.length) {
         APP.smoothLm = rawLm.map(p => ({ x: p.x, y: p.y, z: p.z || 0, visibility: p.visibility ?? 1 }));
         return APP.smoothLm;
@@ -1015,7 +1065,6 @@
       return APP.mode === "camera" && APP.facingMode === "user";
     }
 
-    // Exact pixel-aligned mapping matching cover-fit video drawRect
     function toCanvasPt(lm) {
       const { dx, dy, dw, dh } = APP.drawRect;
       const nx = isMirrored() ? (1 - lm.x) : lm.x;
@@ -1029,19 +1078,16 @@
       return { sh: 12, el: 14, wr: 16, trailHip: 23, leadHip: 24, trailWr: 15 };
     }
 
-    function setStateUI(state, label) {
+    function setStateUI(state, label, isArmed = false) {
       APP.state = state;
       stateText.textContent = label;
       statePill.className = "status-chip";
-      if (state === "ADDRESS_HOLD") statePill.classList.add("hold");
-      if (state === "SWING_ACTIVE") statePill.classList.add("active");
-      if (state === "RESULT") statePill.classList.add("result");
+      if (isArmed || state === "READY_SETTLE") statePill.classList.add("armed");
+      else if (state === "SWING_ACTIVE") statePill.classList.add("active");
+      else if (state === "RESULT") statePill.classList.add("result");
     }
 
-    function resetSwingState() {
-      clearTimeout(APP.resultResetTimer);
-      APP.holdStart = 0;
-      APP.prevAnchor = null;
+    function clearSwingBuffers() {
       APP.addressRef = null;
       APP.swingStartTime = 0;
       APP.topTime = 0;
@@ -1056,14 +1102,38 @@
       APP.swaySamples = [];
       APP.topLeadArmAngle = 165;
       APP.reversePivotAngle = 0;
-      hudAlert.classList.remove("warn");
-      hudAlert.textContent = "전신이 보이게 2m 떨어져 어드레스 자세를 1.2초 유지하세요";
-      setStateUI("WAITING", "어드레스 대기");
+    }
+
+    function resetToWaiting() {
+      clearSwingBuffers();
+      APP.gestureStage = "IDLE";
+      APP.chestEnterTime = 0;
+      hudAlert.className = "hud-toast";
+      hudAlert.textContent = '정면을 보고 손을 가슴 중앙까지 올렸다 내리면 "레디"와 함께 시작됩니다';
+      setStateUI("WAITING", "제스처 대기");
+    }
+
+    function triggerReadyStart(lm, now, immediateLock = false) {
+      clearSwingBuffers();
+      APP.gestureStage = "IDLE";
+      playBeep(740, 0.09);
+      setTimeout(() => playBeep(1040, 0.14), 95);
+      speakKorean("레디", true);
+
+      hudAlert.className = "hud-toast ready-toast";
+      hudAlert.textContent = "레디! 편하게 어드레스 후 스윙하세요";
+
+      if (immediateLock) {
+        lockAddressReference(lm);
+      } else {
+        APP.settleStart = now;
+        setStateUI("READY_SETTLE", "레디 · 기준선 정렬");
+      }
     }
 
     function lockAddressReference(lm) {
       const idx = getLeadIndices();
-      const nose = lm[0];
+      const headCenter = getStableHeadCenter(lm);
       const shL = lm[11], shR = lm[12];
       const hipL = lm[23], hipR = lm[24];
       const wrL = lm[15], wrR = lm[16];
@@ -1077,7 +1147,7 @@
       const trailSign = Math.sign(lm[idx.trailHip].x - lm[idx.leadHip].x) || -1;
 
       APP.addressRef = {
-        nose: { x: nose.x, y: nose.y },
+        head: headCenter,
         shMid,
         hipMid,
         wristMid,
@@ -1089,25 +1159,13 @@
         trailSign
       };
 
-      APP.swingStartTime = 0;
-      APP.topTime = 0;
-      APP.impactTime = 0;
       APP.topWristY = wristMid.y;
       APP.bottomWristY = wristMid.y;
-      APP.downswingStarted = false;
-      APP.impactPassed = false;
-      APP.backswingTrail = [];
-      APP.downswingTrail = [];
-      APP.headSamples = [];
-      APP.swaySamples = [];
-      APP.topLeadArmAngle = 165;
-      APP.reversePivotAngle = 0;
       APP.snapshots = { addr: captureSnapshot(), top: null, impact: null };
 
-      playBeep(920, 0.16);
-      setStateUI("SWING_ACTIVE", "스윙 추적 중");
-      hudAlert.classList.remove("warn");
-      hudAlert.textContent = "기준선 고정 완료 · 자연스럽게 스윙하세요";
+      setStateUI("SWING_ACTIVE", "레디 · 스윙 추적 중");
+      hudAlert.className = "hud-toast ready-toast";
+      hudAlert.textContent = "레디 완료 · 자연스럽게 스윙하세요";
     }
 
     function captureSnapshot() {
@@ -1122,54 +1180,126 @@
       return angleDeg2DAspect(lm[idx.sh], lm[idx.el], lm[idx.wr]);
     }
 
-    function processPose(lm, worldLm, now) {
-      const idx = getLeadIndices();
-      const nose = lm[0];
+    // Universal Gesture Detector: Runs in ANY state!
+    // Facing camera + Hands lifted to Chest Center -> Lowered to Address = "레디" & Fresh Start
+    function checkUniversalChestGesture(lm, now) {
+      const aspect = getAspect();
       const shL = lm[11], shR = lm[12];
       const hipL = lm[23], hipR = lm[24];
       const wrL = lm[15], wrR = lm[16];
-      const wristMid = { x: (wrL.x + wrR.x) / 2, y: (wrL.y + wrR.y) / 2 };
-      const hipMid = { x: (hipL.x + hipR.x) / 2, y: (hipL.y + hipR.y) / 2 };
+
       const shMid = { x: (shL.x + shR.x) / 2, y: (shL.y + shR.y) / 2 };
-      const leadArmAngle = computeLeadArmAngle(lm, worldLm);
+      const hipMid = { x: (hipL.x + hipR.x) / 2, y: (hipL.y + hipR.y) / 2 };
+      const wristMid = { x: (wrL.x + wrR.x) / 2, y: (wrL.y + wrR.y) / 2 };
 
-      if (APP.state === "WAITING" || APP.state === "ADDRESS_HOLD") {
-        const handsLow = wristMid.y > shMid.y + 0.08;
-        const anchor = { x: (nose.x + hipMid.x) / 2, y: (nose.y + hipMid.y) / 2 };
-        const move = APP.prevAnchor ? distAspect(anchor, APP.prevAnchor) : 0;
-        APP.prevAnchor = anchor;
+      const shoulderWidth = Math.max(0.06, distAspect(shL, shR));
+      const torsoLen = Math.max(0.10, distAspect(shMid, hipMid));
 
-        if (handsLow && move < 0.018) {
-          if (APP.state === "WAITING") {
-            APP.holdStart = now;
-            setStateUI("ADDRESS_HOLD", "어드레스 감지 중");
+      // Ensure user is facing front (shoulders horizontally separated)
+      const facingFront = Math.abs(shL.x - shR.x) * aspect > 0.08;
+      const chestCenter = {
+        x: shMid.x * 0.65 + hipMid.x * 0.35,
+        y: shMid.y + torsoLen * 0.33
+      };
+
+      const inChestX = Math.abs(wristMid.x - chestCenter.x) * aspect < shoulderWidth * 0.48;
+      const inChestY = wristMid.y >= shMid.y - torsoLen * 0.14 && wristMid.y <= shMid.y + torsoLen * 0.62;
+      const handsReasonablyClose = distAspect(wrL, wrR) < shoulderWidth * 1.15;
+      const isAtChestCenter = facingFront && inChestX && inChestY && handsReasonablyClose;
+
+      if (isAtChestCenter) {
+        if (APP.gestureStage === "IDLE") {
+          APP.gestureStage = "ENTERING_CHEST";
+          APP.chestEnterTime = now;
+        } else if (APP.gestureStage === "ENTERING_CHEST" && now - APP.chestEnterTime >= 160) {
+          // Confirmed intentional chest-center raise -> Override ANY current state!
+          APP.gestureStage = "ARMED_AT_CHEST";
+          APP.chestLastSeenTime = now;
+          clearSwingBuffers();
+          if ("speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
           }
-          if (now - APP.holdStart >= 1200) lockAddressReference(lm);
-        } else if (APP.state === "ADDRESS_HOLD") {
-          APP.holdStart = 0;
-          setStateUI("WAITING", "어드레스 대기");
+          playBeep(620, 0.07);
+          setStateUI("WAITING", "가슴 중앙 인식 · 내리세요", true);
+          hudAlert.className = "hud-toast ready-toast";
+          hudAlert.textContent = "가슴 중앙 인식됨 · 손을 어드레스 위치로 내리세요 ↓";
+        } else if (APP.gestureStage === "ARMED_AT_CHEST") {
+          APP.chestLastSeenTime = now;
         }
-        return { headAlert: false, swayAlert: false, leadArmAngle };
+        return { chestCenter, torsoLen, shoulderWidth, gestureOverride: APP.gestureStage === "ARMED_AT_CHEST" };
       }
 
+      // Not currently in chest zone: check if lowering to address from ARMED_AT_CHEST
+      if (APP.gestureStage === "ENTERING_CHEST") {
+        APP.gestureStage = "IDLE";
+      } else if (APP.gestureStage === "ARMED_AT_CHEST") {
+        const loweredToAddress =
+          wristMid.y >= hipMid.y - torsoLen * 0.20 &&
+          Math.abs(wristMid.x - hipMid.x) * aspect < shoulderWidth * 0.68;
+
+        if (loweredToAddress) {
+          triggerReadyStart(lm, now, false);
+          return { chestCenter, torsoLen, shoulderWidth, gestureOverride: true };
+        }
+
+        // Timeout if hands left chest for > 2.8s without dropping to address
+        if (now - APP.chestLastSeenTime > 2800) {
+          resetToWaiting();
+        } else {
+          return { chestCenter, torsoLen, shoulderWidth, gestureOverride: true };
+        }
+      }
+
+      return { chestCenter, torsoLen, shoulderWidth, gestureOverride: false };
+    }
+
+    function processPose(lm, worldLm, now) {
+      const idx = getLeadIndices();
+      const leadArmAngle = computeLeadArmAngle(lm, worldLm);
+
+      // 1. Always check universal Chest-Raise -> Lower reset gesture first
+      const gestureInfo = checkUniversalChestGesture(lm, now);
+      if (gestureInfo.gestureOverride) {
+        return { headAlert: false, swayAlert: false, leadArmAngle, chestCenter: gestureInfo.chestCenter, shoulderWidth: gestureInfo.shoulderWidth };
+      }
+
+      // 2. Brief settle right after lowering hands ("레디" spoken) so addressRef locks cleanly at rest
+      if (APP.state === "READY_SETTLE") {
+        if (now - APP.settleStart >= 360) {
+          lockAddressReference(lm);
+        }
+        return { headAlert: false, swayAlert: false, leadArmAngle, chestCenter: gestureInfo.chestCenter, shoulderWidth: gestureInfo.shoulderWidth };
+      }
+
+      // 3. Active Swing Tracking
       if (APP.state === "SWING_ACTIVE" && APP.addressRef) {
         const ref = APP.addressRef;
         const aspect = getAspect();
+        const headCenter = getStableHeadCenter(lm);
+        const shMid = { x: (lm[11].x + lm[12].x) / 2, y: (lm[11].y + lm[12].y) / 2 };
+        const hipMid = { x: (lm[23].x + lm[24].x) / 2, y: (lm[23].y + lm[24].y) / 2 };
+        const wristMid = { x: (lm[15].x + lm[16].x) / 2, y: (lm[15].y + lm[16].y) / 2 };
 
+        // Ignore walking toward camera
         const curTorso = distAspect(shMid, hipMid);
-        if (Math.abs(curTorso - ref.torsoLen) / ref.torsoLen > 0.28) {
+        if (Math.abs(curTorso - ref.torsoLen) / ref.torsoLen > 0.30) {
           if (APP.downswingStarted) finalizeSwing();
-          return { headAlert: false, swayAlert: false, leadArmAngle };
+          return { headAlert: false, swayAlert: false, leadArmAngle, chestCenter: gestureInfo.chestCenter, shoulderWidth: gestureInfo.shoulderWidth };
         }
 
-        const headDelta = distAspect(nose, ref.nose) / ref.shoulderWidth;
+        // Forgiving Head Movement & Pelvis Sway
+        const headDelta = computeForgivingHeadDelta(headCenter, ref.head, ref.shoulderWidth);
         const trailShift = ((lm[idx.trailHip].x - ref.trailHipX) * aspect) * ref.trailSign;
         const swayRatio = Math.max(0, trailShift / ref.hipWidth);
-        const headAlert = headDelta > 0.20;
+
+        // Relaxed warning thresholds (Head: 34%, Sway: 22%)
+        const headAlert = headDelta > 0.34;
         const swayAlert = swayRatio > 0.22;
 
+        // Backswing start: hands lift AND move toward trail side (prevents small address waggles from starting)
         const lift = ref.wristMid.y - wristMid.y;
-        if (!APP.swingStartTime && lift > ref.torsoLen * 0.22) {
+        const lateralTakeaway = Math.abs(wristMid.x - ref.wristMid.x) * aspect;
+        if (!APP.swingStartTime && lift > ref.torsoLen * 0.22 && lateralTakeaway > ref.shoulderWidth * 0.18) {
           APP.swingStartTime = now;
           APP.topWristY = wristMid.y;
           APP.topTime = now;
@@ -1192,6 +1322,7 @@
               APP.reversePivotAngle = (Math.atan2(spineDx, spineDy) * 180) / Math.PI;
               APP.snapshots.top = captureSnapshot();
             }
+
             const peakLift = ref.wristMid.y - APP.topWristY;
             if (peakLift > ref.torsoLen * 0.35 && wristMid.y > APP.topWristY + ref.torsoLen * 0.12) {
               APP.downswingStarted = true;
@@ -1221,6 +1352,7 @@
             if (!APP.impactTime) APP.impactTime = APP.topTime + 320;
             finalizeSwing();
           } else if (!APP.downswingStarted && now - APP.swingStartTime > 3200) {
+            // Practice takeaway / waggle reset back to ready state
             APP.swingStartTime = 0;
             APP.backswingTrail = [];
             APP.headSamples = [];
@@ -1229,40 +1361,43 @@
         }
 
         if (headAlert) {
-          hudAlert.textContent = "헤드업 주의 · 머리가 기준 원을 벗어났습니다";
-          hudAlert.classList.add("warn");
+          hudAlert.className = "hud-toast warn";
+          hudAlert.textContent = "헤드업 주의 · 머리가 기준 원을 크게 벗어났습니다";
         } else if (swayAlert) {
+          hudAlert.className = "hud-toast warn";
           hudAlert.textContent = "스웨이 주의 · 뒷골반이 제한선을 밀었습니다";
-          hudAlert.classList.add("warn");
-        } else {
-          hudAlert.classList.remove("warn");
-          hudAlert.textContent = APP.swingStartTime ? "스윙 분석 중..." : "기준선 고정됨 · 스윙을 시작하세요";
+        } else if (APP.swingStartTime) {
+          hudAlert.className = "hud-toast";
+          hudAlert.textContent = "스윙 궤적 분석 중...";
         }
-        return { headAlert, swayAlert, leadArmAngle };
+        return { headAlert, swayAlert, leadArmAngle, chestCenter: gestureInfo.chestCenter, shoulderWidth: gestureInfo.shoulderWidth };
       }
-      return { headAlert: false, swayAlert: false, leadArmAngle };
+
+      return { headAlert: false, swayAlert: false, leadArmAngle, chestCenter: gestureInfo.chestCenter, shoulderWidth: gestureInfo.shoulderWidth };
     }
 
     async function finalizeSwing() {
       if (APP.state === "RESULT") return;
-      setStateUI("RESULT", "분석 완료");
+      setStateUI("RESULT", "분석 완료 (가슴 제스처로 재시작)");
 
       const backMs = Math.max(300, Math.min(2000, (APP.topTime || APP.swingStartTime + 750) - APP.swingStartTime));
       const downMs = Math.max(150, Math.min(900, (APP.impactTime || APP.topTime + 270) - (APP.topTime || APP.swingStartTime + 750)));
       const tempoRatio = Number((backMs / downMs).toFixed(1));
 
-      const p90Head = percentile(APP.headSamples, 0.90);
+      // Use 85th percentile for forgiving head stability, 90th for sway
+      const p85Head = percentile(APP.headSamples, 0.85);
       const p90Sway = percentile(APP.swaySamples, 0.90);
 
-      const headPct = Math.round(p90Head * 100);
-      const headCm = Number((p90Head * 42).toFixed(1));
+      const headPct = Math.round(p85Head * 100);
+      const headCm = Number((p85Head * 42).toFixed(1));
       const swayPct = Math.round(p90Sway * 100);
       const armDeg = Math.round(APP.topLeadArmAngle);
       const revPivotDeg = Math.round(APP.reversePivotAngle);
       const isReversePivot = revPivotDeg > 12;
 
+      // Generous Head Tolerance (32%), Balanced Overall Scoring
       let score = 100;
-      if (headPct > 18) score -= Math.min(22, (headPct - 18) * 0.9);
+      if (headPct > 32) score -= Math.min(18, (headPct - 32) * 0.65);
       if (swayPct > 20) score -= Math.min(22, (swayPct - 20) * 0.9);
       if (armDeg < 145) score -= Math.min(18, (145 - armDeg) * 0.65);
       if (isReversePivot) score -= Math.min(15, (revPivotDeg - 12) * 1.2);
@@ -1283,10 +1418,10 @@
           drill: "오른발 안쪽에 벽이 있다고 상상하고 엉덩이가 옆으로 밀리지 않게 꼬아주는 연습을 10회 반복하세요."
         },
         {
-          severity: Math.max(0, headPct - 18) * 1.1,
-          title: `헤드업 주의 (${headCm}cm 이동)`,
-          text: `스윙 중 머리가 기준 원에서 약 ${headCm}cm 이동했습니다. 임팩트 직후까지 시선과 머리 높이를 유지해 보세요.`,
-          drill: "초록색 머리 고정 원 안에 얼굴이 머물도록 하프 스윙부터 천천히 리듬을 맞춰보세요."
+          severity: Math.max(0, headPct - 32) * 0.9,
+          title: `큰 헤드업 감지 (${headCm}cm 이동)`,
+          text: `스윙 중 머리 축이 허용 범위를 넘어 약 ${headCm}cm 흔들렸습니다. 임팩트 직후까지 시선을 공 자리에 남겨두세요.`,
+          drill: "초록색 머리 원 안에 얼굴이 머물도록 하프 스윙부터 부드럽게 리듬을 맞춰보세요."
         },
         {
           severity: Math.max(0, 145 - armDeg) * 0.95,
@@ -1315,8 +1450,8 @@
         ? issues[0]
         : {
             title: "균형 잡힌 안정적인 스윙!",
-            text: `머리 고정(${headCm}cm), 골반 축(${swayPct}%), 리드암(${armDeg}°), 템포(${tempoRatio}:1) 모두 양호합니다.`,
-            drill: "현재의 좋은 축과 템포를 기억하며 3회 연속 같은 리듬으로 반복 스윙해 보세요."
+            text: `머리 축(${headCm}cm), 골반 축(${swayPct}%), 리드암(${armDeg}°), 템포(${tempoRatio}:1) 모두 안정적입니다.`,
+            drill: "현재의 좋은 축과 템포를 기억하며 다음 스윙도 가슴 중앙 제스처 후 같은 리듬으로 반복해 보세요."
           };
 
       if (APP.nanoSession) {
@@ -1334,7 +1469,7 @@
       coachText.textContent = topIssue.text;
       drillBox.innerHTML = `<strong>추천 드릴:</strong> ${topIssue.drill}`;
 
-      updateMetricCard("mHead", "vHead", "sHead", `${headCm}cm (${headPct}%)`, headPct <= 18 ? "안정적" : "헤드업 주의", headPct <= 18);
+      updateMetricCard("mHead", "vHead", "sHead", `${headCm}cm (${headPct}%)`, headPct <= 32 ? "안정적 (관용 통과)" : "큰 헤드업 주의", headPct <= 32);
       updateMetricCard("mSway", "vSway", "sSway", `${swayPct}%`, swayPct <= 20 ? "축 유지 양호" : "스웨이 발생", swayPct <= 20);
       updateMetricCard("mArm", "vArm", "sArm", `${armDeg}°`, armDeg >= 145 ? "아크 양호" : "왼팔 굽힘", armDeg >= 145);
       updateMetricCard("mPivot", "vPivot", "sPivot", isReversePivot ? `역쏠림 ${revPivotDeg}°` : "정상", isReversePivot ? "체중 역이동" : "체중 이동 양호", !isReversePivot);
@@ -1349,13 +1484,9 @@
         issue: topIssue.title
       });
 
-      speakKorean(`스윙 점수 ${score}점, ${grade}등급입니다. ${topIssue.text}`);
-      hudAlert.classList.remove("warn");
-      hudAlert.textContent = `${score}점 (${grade}등급) · ${topIssue.title}`;
-
-      if (APP.mode === "camera") {
-        APP.resultResetTimer = setTimeout(() => resetSwingState(), 4200);
-      }
+      speakKorean(`스윙 점수 ${score}점, ${grade}등급입니다. ${topIssue.text}`, false);
+      hudAlert.className = "hud-toast";
+      hudAlert.textContent = `${score}점 (${grade}) · 다시 시작하려면 손을 가슴 중앙으로 올렸다 내리세요`;
     }
 
     function updateMetricCard(cardId, valId, subId, valText, subText, isOk) {
@@ -1411,13 +1542,42 @@
     }
 
     function drawOverlay(lm, status) {
-      const w = canvas.width;
-      const h = canvas.height;
+      // 1. Chest Target Guide Ring (Visible in WAITING / RESULT / ARMED_AT_CHEST)
+      if ((APP.state === "WAITING" || APP.state === "RESULT" || APP.gestureStage === "ARMED_AT_CHEST") && status.chestCenter) {
+        const chestPt = toCanvasPt(status.chestCenter);
+        const chestR = Math.max(28, (status.shoulderWidth || 0.14) * APP.drawRect.dh * 0.24);
+        const isArmed = APP.gestureStage === "ARMED_AT_CHEST";
 
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(chestPt.x, chestPt.y, chestR, 0, Math.PI * 2);
+        if (isArmed) {
+          ctx.fillStyle = "rgba(235, 195, 81, 0.28)";
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#EBC351";
+        } else {
+          ctx.setLineDash([6, 5]);
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "rgba(106, 219, 174, 0.65)";
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = "700 13px Roboto, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = isArmed ? "#FFE088" : "rgba(225, 227, 223, 0.85)";
+        ctx.fillText(isArmed ? "↓ 어드레스로 내리세요" : "시작: 가슴 중앙", chestPt.x, chestPt.y + 4);
+        ctx.textAlign = "left";
+        ctx.restore();
+      }
+
+      // 2. Active Swing Guidelines (Generous Head Circle + Spine + Pelvis Sway Box)
       if (APP.addressRef) {
         const ref = APP.addressRef;
-        const headPt = toCanvasPt(ref.nose);
-        const headR = Math.max(24, ref.shoulderWidth * APP.drawRect.dh * 0.24);
+        const headPt = toCanvasPt(ref.head);
+        // Enlarged head zone radius (0.36 vs old 0.24) reflecting generous head tolerance
+        const headR = Math.max(34, ref.shoulderWidth * APP.drawRect.dh * 0.36);
         const shPt = toCanvasPt(ref.shMid);
         const hipPt = toCanvasPt(ref.hipMid);
         const trailHipPt = toCanvasPt({ x: ref.trailHipX, y: ref.hipMid.y });
@@ -1428,12 +1588,12 @@
         ctx.strokeStyle = "rgba(190, 201, 194, 0.65)";
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(shPt.x, shPt.y - headR * 1.4);
-        ctx.lineTo(hipPt.x, hipPt.y + headR * 2.2);
+        ctx.moveTo(shPt.x, shPt.y - headR * 1.1);
+        ctx.lineTo(hipPt.x, hipPt.y + headR * 1.6);
         ctx.stroke();
 
-        const boxTop = hipPt.y - headR * 1.4;
-        const boxBottom = hipPt.y + headR * 2.0;
+        const boxTop = hipPt.y - headR * 1.0;
+        const boxBottom = hipPt.y + headR * 1.5;
         ctx.setLineDash([]);
         ctx.lineWidth = status.swayAlert ? 5 : 3;
         ctx.strokeStyle = status.swayAlert ? "#FFB4AB" : "rgba(106, 219, 174, 0.88)";
@@ -1451,7 +1611,7 @@
 
         ctx.beginPath();
         ctx.arc(headPt.x, headPt.y, headR, 0, Math.PI * 2);
-        ctx.fillStyle = status.headAlert ? "rgba(147, 0, 10, 0.32)" : "rgba(0, 81, 56, 0.24)";
+        ctx.fillStyle = status.headAlert ? "rgba(147, 0, 10, 0.30)" : "rgba(0, 81, 56, 0.20)";
         ctx.fill();
         ctx.lineWidth = status.headAlert ? 4.5 : 3;
         ctx.strokeStyle = status.headAlert ? "#FFB4AB" : "#6ADBAE";
@@ -1493,21 +1653,6 @@
       ctx.font = "700 15px Roboto, sans-serif";
       ctx.fillStyle = status.leadArmAngle < 145 ? "#FFB4AB" : "#6ADBAE";
       ctx.fillText(`${Math.round(status.leadArmAngle)}°`, elPt.x + 12, elPt.y - 8);
-
-      if (APP.state === "ADDRESS_HOLD" && APP.holdStart) {
-        const progress = Math.min(1, (performance.now() - APP.holdStart) / 1200);
-        const cx = w / 2, cy = h / 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 48, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-        ctx.strokeStyle = "#EBC351";
-        ctx.lineWidth = 8;
-        ctx.stroke();
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "800 18px Roboto, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`${Math.round(progress * 100)}%`, cx, cy + 6);
-        ctx.textAlign = "left";
-      }
       ctx.restore();
     }
 
@@ -1525,23 +1670,50 @@
       ctx.restore();
     }
 
+    // Simulation also demonstrates: Chest Center Raise -> Lower ("레디") -> Address Settle -> Swing!
     function generateSimulatedPose(elapsedMs, isBad) {
-      let phase = 0;
-      if (elapsedMs < 1350) phase = 0;
-      else if (elapsedMs < 2250) phase = (elapsedMs - 1350) / 900;
-      else if (elapsedMs < 2550) phase = 1 + (elapsedMs - 2250) / 300;
-      else phase = 2 + Math.min(1, (elapsedMs - 2550) / 600);
+      // 0~550ms: Hands at Chest Center | 550~950ms: Lower to Address ("레디") | 950~1500ms: Settle | 1500~2400ms: Backswing | 2400~2700ms: Downswing | 2700~3300ms: Finish
+      let backFactor = 0;
+      let followFactor = 0;
+      let wrX = 0.50, wrY = 0.60;
 
-      const backFactor = phase <= 1 ? phase : Math.max(0, 2 - phase);
-      const followFactor = phase > 2 ? phase - 2 : 0;
+      if (elapsedMs < 550) {
+        // Hands held at chest center
+        wrX = 0.50;
+        wrY = 0.43;
+      } else if (elapsedMs < 950) {
+        // Lowering from chest center to address
+        const t = (elapsedMs - 550) / 400;
+        wrX = 0.50;
+        wrY = 0.43 + 0.17 * t;
+      } else if (elapsedMs < 1500) {
+        // Settled at address
+        wrX = 0.50;
+        wrY = 0.60;
+      } else if (elapsedMs < 2400) {
+        backFactor = (elapsedMs - 1500) / 900;
+        wrX = 0.50 - 0.16 * Math.sin(backFactor * Math.PI * 0.65);
+        wrY = 0.60 - 0.34 * backFactor;
+      } else if (elapsedMs < 2700) {
+        const d = (elapsedMs - 2400) / 300;
+        backFactor = 1 - d;
+        wrX = 0.34 + 0.18 * d;
+        wrY = 0.26 + 0.34 * d;
+      } else {
+        followFactor = Math.min(1, (elapsedMs - 2700) / 600);
+        wrX = 0.52 + 0.16 * followFactor;
+        wrY = 0.60 - 0.30 * followFactor;
+      }
 
-      const swayX = isBad ? -0.06 * backFactor : -0.008 * backFactor;
-      const headY = isBad ? -0.05 * backFactor : -0.004 * backFactor;
-      const headX = isBad ? -0.035 * backFactor : 0;
+      const swayX = isBad ? -0.062 * backFactor : -0.008 * backFactor;
+      const headY = isBad ? -0.075 * backFactor : 0.012 * backFactor; // Good swing even has slight natural compression!
+      const headX = isBad ? -0.055 * backFactor : -0.008 * backFactor;
       const bendEl = isBad ? 0.065 * backFactor : 0.005 * backFactor;
 
       const lm = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
       lm[0] = { x: 0.50 + headX, y: 0.24 + headY, z: 0 };
+      lm[7] = { x: 0.53 + headX, y: 0.24 + headY, z: 0 };
+      lm[8] = { x: 0.47 + headX, y: 0.24 + headY, z: 0 };
       lm[11] = { x: 0.59 + swayX * 0.6, y: 0.36, z: 0 };
       lm[12] = { x: 0.41 + swayX * 0.6, y: 0.36, z: 0 };
       lm[23] = { x: 0.56 + swayX, y: 0.56, z: 0 };
@@ -1551,27 +1723,15 @@
       lm[27] = { x: 0.58, y: 0.90, z: 0 };
       lm[28] = { x: 0.42, y: 0.90, z: 0 };
 
-      let wrX = 0.50, wrY = 0.60;
-      if (phase <= 1) {
-        wrX = 0.50 - 0.16 * Math.sin(backFactor * Math.PI * 0.65);
-        wrY = 0.60 - 0.34 * backFactor;
-      } else if (phase <= 2) {
-        const d = phase - 1;
-        wrX = 0.34 + 0.18 * d;
-        wrY = 0.26 + 0.34 * d;
-      } else {
-        wrX = 0.52 + 0.16 * followFactor;
-        wrY = 0.60 - 0.30 * followFactor;
-      }
-
       lm[15] = { x: wrX + 0.01, y: wrY, z: 0 };
       lm[13] = { x: (lm[11].x + lm[15].x) / 2 - bendEl, y: (lm[11].y + lm[15].y) / 2 + bendEl * 1.1, z: 0 };
       lm[16] = { x: wrX - 0.01, y: wrY + 0.01, z: 0 };
-      lm[14] = { x: (lm[12].x + lm[16].x) / 2 - 0.04, y: (lm[12].y + lm[16].y) / 2 + 0.03, z: 0 };
+      lm[14] = { x: (lm[12].x + lm[16].x) / 2 - 0.03, y: (lm[12].y + lm[16].y) / 2 + 0.03, z: 0 };
       return lm;
     }
 
     function startSimulation(type) {
+      ensureAudioUnlocked();
       startOverlay.classList.add("hidden");
       if (APP.stream) {
         APP.stream.getTracks().forEach(t => t.stop());
@@ -1584,7 +1744,7 @@
       APP.smoothLm = null;
       APP.lastWorldLm = null;
       resizeCanvas();
-      resetSwingState();
+      resetToWaiting();
       badgePose.textContent = "시뮬레이션";
       badgePose.classList.add("on");
     }
@@ -1656,7 +1816,8 @@
     document.getElementById("btnSimBad").addEventListener("click", () => startSimulation("bad"));
 
     document.getElementById("btnCaptureAddr").addEventListener("click", () => {
-      if (APP.smoothLm) lockAddressReference(APP.smoothLm);
+      ensureAudioUnlocked();
+      if (APP.smoothLm) triggerReadyStart(APP.smoothLm, performance.now(), true);
       else hudAlert.textContent = "먼저 카메라를 켜거나 시뮬레이션을 시작해 주세요";
     });
 
@@ -1668,7 +1829,7 @@
     document.getElementById("btnHand").addEventListener("click", e => {
       APP.handedness = APP.handedness === "right" ? "left" : "right";
       e.target.textContent = APP.handedness === "right" ? "우타" : "좌타";
-      resetSwingState();
+      resetToWaiting();
     });
 
     document.getElementById("btnVoice").addEventListener("click", e => {
@@ -1677,10 +1838,11 @@
     });
 
     document.getElementById("btnReplayTTS").addEventListener("click", () => {
-      if (APP.lastSpeech) speakKorean(APP.lastSpeech);
+      ensureAudioUnlocked();
+      if (APP.lastSpeech) speakKorean(APP.lastSpeech, false);
     });
 
-    document.getElementById("btnResetState").addEventListener("click", resetSwingState);
+    document.getElementById("btnResetState").addEventListener("click", resetToWaiting);
     document.getElementById("btnClearHistory").addEventListener("click", () => {
       localStorage.removeItem(HISTORY_KEY);
       renderHistory();
