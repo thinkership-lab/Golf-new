@@ -2,26 +2,47 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0B0F14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#101412" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>AI Golf Swing Coach (Local)</title>
+  <title>Golf Coach · Material 3</title>
   <style>
+    /* Material Design 3 Dark Tonal Palette (Athletic Emerald) */
     :root {
-      --bg: #0B0F14;
-      --surface: #131A22;
-      --surface-2: #1B2430;
-      --border: #263242;
-      --text: #F1F5F9;
-      --muted: #94A3B8;
-      --green: #10B981;
-      --green-dim: rgba(16, 185, 129, 0.16);
-      --red: #EF4444;
-      --red-dim: rgba(239, 68, 68, 0.18);
-      --amber: #F59E0B;
-      --cyan: #06B6D4;
-      --radius: 16px;
+      --md-sys-color-background: #0F1412;
+      --md-sys-color-surface: #111614;
+      --md-sys-color-surface-container-low: #171D1A;
+      --md-sys-color-surface-container: #1C231F;
+      --md-sys-color-surface-container-high: #252E29;
+      --md-sys-color-surface-container-highest: #2F3934;
+
+      --md-sys-color-primary: #6ADBAE;
+      --md-sys-color-on-primary: #003826;
+      --md-sys-color-primary-container: #005138;
+      --md-sys-color-on-primary-container: #87F8C9;
+
+      --md-sys-color-secondary: #B4CCC0;
+      --md-sys-color-secondary-container: #354B41;
+      --md-sys-color-on-secondary-container: #CFE9DC;
+
+      --md-sys-color-tertiary: #EBC351;
+      --md-sys-color-tertiary-container: #564500;
+      --md-sys-color-on-tertiary-container: #FFE088;
+
+      --md-sys-color-error: #FFB4AB;
+      --md-sys-color-error-container: #93000A;
+      --md-sys-color-on-error-container: #FFDAD6;
+
+      --md-sys-color-on-surface: #E1E3DF;
+      --md-sys-color-on-surface-variant: #BEC9C2;
+      --md-sys-color-outline: #89938C;
+      --md-sys-color-outline-variant: #3F4943;
+
+      --shape-xl: 28px;
+      --shape-lg: 20px;
+      --shape-md: 16px;
+      --shape-full: 9999px;
     }
 
     * {
@@ -29,651 +50,688 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      padding: 0;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-surface);
+      font-family: "Roboto", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
       line-height: 1.45;
       overflow-x: hidden;
     }
 
-    header {
+    /* Layout: Mobile Camera-First, Desktop Split */
+    .app-shell {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 12px 16px;
-      background: rgba(19, 26, 34, 0.92);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(10px);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.3px;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 10px var(--green);
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: flex-end;
-    }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .badge.ok {
-      color: var(--green);
-      border-color: rgba(16, 185, 129, 0.4);
-      background: var(--green-dim);
-    }
-
-    .badge.ai {
-      color: var(--cyan);
-      border-color: rgba(6, 182, 212, 0.4);
-      background: rgba(6, 182, 212, 0.14);
-    }
-
-    main {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      padding: 12px;
-      max-width: 1280px;
-      margin: 0 auto;
+      flex-direction: column;
+      min-height: 100dvh;
     }
 
     @media (min-width: 960px) {
-      main {
-        grid-template-columns: 1.15fr 0.85fr;
-        align-items: start;
-        padding: 18px;
+      .app-shell {
+        flex-direction: row;
+        height: 100dvh;
+        overflow: hidden;
       }
     }
 
-    /* Camera Stage */
-    .stage-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-
-    .stage-wrap {
+    /* Full-Bleed Large Camera Stage */
+    .camera-section {
       position: relative;
       width: 100%;
-      aspect-ratio: 3 / 4;
-      max-height: 74vh;
-      background: #05080C;
+      height: 84dvh;
+      min-height: 520px;
+      background: #060908;
       overflow: hidden;
+      flex-shrink: 0;
     }
 
     @media (min-width: 960px) {
-      .stage-wrap {
-        aspect-ratio: 4 / 3;
+      .camera-section {
+        flex: 1.45;
+        height: 100dvh;
+        border-radius: 0 var(--shape-xl) var(--shape-xl) 0;
       }
     }
 
-    video {
-      display: none;
-    }
+    video { display: none; }
 
     canvas#stage {
       width: 100%;
       height: 100%;
-      object-fit: cover;
       display: block;
     }
 
-    .hud-top {
+    /* Top Floating M3 Status Bar */
+    .top-scrim {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(10px, env(safe-area-inset-top)) 12px 24px;
+      background: linear-gradient(180deg, rgba(10, 14, 12, 0.78) 0%, rgba(10, 14, 12, 0) 100%);
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      pointer-events: none;
       gap: 8px;
+      pointer-events: none;
+      z-index: 10;
     }
 
-    .state-pill {
+    .status-chip {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(11, 15, 20, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 13px;
-      font-weight: 700;
-      backdrop-filter: blur(8px);
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--shape-full);
+      background: rgba(23, 29, 26, 0.82);
+      border: 1px solid rgba(190, 201, 194, 0.16);
+      color: var(--md-sys-color-on-surface);
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+      white-space: nowrap;
     }
 
-    .state-dot {
+    .status-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--muted);
+      background: var(--md-sys-color-outline);
     }
 
-    .state-pill.hold .state-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-    .state-pill.active .state-dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .state-pill.result .state-dot { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .status-chip.hold .status-dot { background: var(--md-sys-color-tertiary); box-shadow: 0 0 8px var(--md-sys-color-tertiary); }
+    .status-chip.active .status-dot { background: var(--md-sys-color-primary); box-shadow: 0 0 8px var(--md-sys-color-primary); }
+    .status-chip.result .status-dot { background: #7DD3FC; box-shadow: 0 0 8px #7DD3FC; }
 
-    .fps-pill {
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(11, 15, 20, 0.72);
+    .top-right-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .mini-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: var(--shape-full);
+      background: rgba(23, 29, 26, 0.72);
+      border: 1px solid rgba(190, 201, 194, 0.14);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 11px;
-      color: var(--muted);
+      font-weight: 500;
+      backdrop-filter: blur(10px);
       font-variant-numeric: tabular-nums;
     }
 
-    .hud-alert {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      right: 14px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: rgba(11, 15, 20, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 13px;
-      text-align: center;
-      pointer-events: none;
-      backdrop-filter: blur(8px);
+    .mini-chip.on {
+      background: rgba(0, 81, 56, 0.78);
+      border-color: rgba(106, 219, 174, 0.45);
+      color: var(--md-sys-color-on-primary-container);
     }
 
-    .hud-alert.warn {
-      background: rgba(127, 29, 29, 0.88);
-      border-color: var(--red);
-      color: #FEE2E2;
+    .mini-chip.ai {
+      background: rgba(12, 74, 110, 0.78);
+      border-color: rgba(125, 211, 252, 0.45);
+      color: #E0F2FE;
+    }
+
+    /* Bottom Floating Alert + Compact M3 Controls */
+    .bottom-scrim {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 28px 12px 12px;
+      background: linear-gradient(0deg, rgba(10, 14, 12, 0.88) 0%, rgba(10, 14, 12, 0.45) 65%, rgba(10, 14, 12, 0) 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .hud-toast {
+      align-self: center;
+      max-width: 96%;
+      padding: 6px 14px;
+      border-radius: var(--shape-full);
+      background: rgba(28, 35, 31, 0.86);
+      border: 1px solid rgba(190, 201, 194, 0.16);
+      color: var(--md-sys-color-on-surface);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      pointer-events: none;
+    }
+
+    .hud-toast.warn {
+      background: rgba(147, 0, 10, 0.9);
+      border-color: var(--md-sys-color-error);
+      color: var(--md-sys-color-on-error-container);
       font-weight: 700;
     }
 
-    .stage-overlay-start {
+    .compact-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* M3 Compact Tonal / Filled Buttons */
+    .m3-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      border: none;
+      border-radius: var(--shape-full);
+      background: rgba(47, 57, 52, 0.85);
+      color: var(--md-sys-color-on-surface);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .m3-btn:active { transform: scale(0.95); }
+
+    .m3-btn.filled {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 700;
+    }
+
+    .m3-btn.tonal {
+      background: rgba(0, 81, 56, 0.85);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .m3-btn.icon-only {
+      width: 36px;
+      padding: 0;
+    }
+
+    .m3-btn.active {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      box-shadow: inset 0 0 0 1px rgba(106, 219, 174, 0.45);
+    }
+
+    .m3-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Start Overlay (M3 Dialog Card) */
+    .start-overlay {
       position: absolute;
       inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 24px;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(16, 22, 19, 0.82), rgba(10, 14, 12, 0.94));
+      z-index: 20;
+    }
+
+    .start-overlay.hidden { display: none; }
+
+    .m3-hero-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--md-sys-color-surface-container);
+      border-radius: var(--shape-xl);
+      padding: 24px 20px;
       text-align: center;
-      background: radial-gradient(circle at center, rgba(19, 26, 34, 0.88), rgba(11, 15, 20, 0.96));
-      z-index: 5;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
     }
 
-    .stage-overlay-start.hidden {
-      display: none;
+    .hero-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* Controls */
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      padding: 12px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
+    .hero-icon svg { width: 28px; height: 28px; fill: currentColor; }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin: 0;
     }
 
-    @media (min-width: 520px) {
-      .controls {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    button {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 12px;
+    .hero-desc {
       font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      color: var(--md-sys-color-on-surface-variant);
+      margin: 0;
     }
 
-    button:active {
-      transform: scale(0.97);
+    .hero-cta {
+      width: 100%;
+      height: 46px;
+      font-size: 14px;
+      margin-top: 4px;
     }
 
-    button.primary {
-      background: var(--green);
-      border-color: var(--green);
-      color: #04130D;
-      font-weight: 800;
+    .hero-sim-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
     }
 
-    button.accent {
-      background: rgba(6, 182, 212, 0.16);
-      border-color: rgba(6, 182, 212, 0.45);
-      color: #67E8F9;
+    .hero-sim-row .m3-btn {
+      flex: 1;
+      height: 36px;
+      font-size: 11.5px;
     }
 
-    button.warn-btn {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #FCD34D;
-    }
-
-    button.active-toggle {
-      background: var(--green-dim);
-      border-color: var(--green);
-      color: var(--green);
-    }
-
-    /* Dashboard */
-    .panel {
+    /* M3 Bottom Sheet / Side Panel */
+    .sheet-section {
+      position: relative;
+      background: var(--md-sys-color-surface);
+      border-radius: var(--shape-xl) var(--shape-xl) 0 0;
+      margin-top: -18px;
+      padding: 10px 14px 28px;
+      z-index: 15;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
+    @media (min-width: 960px) {
+      .sheet-section {
+        flex: 0.85;
+        max-width: 440px;
+        height: 100dvh;
+        margin-top: 0;
+        border-radius: 0;
+        overflow-y: auto;
+        padding: 18px 16px 28px;
+        box-shadow: none;
+      }
     }
 
-    .card-header {
+    .drag-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: var(--shape-full);
+      background: var(--md-sys-color-outline-variant);
+      margin: 0 auto 4px;
+    }
+
+    @media (min-width: 960px) {
+      .drag-handle { display: none; }
+    }
+
+    /* M3 Tonal Cards */
+    .m3-card {
+      background: var(--md-sys-color-surface-container);
+      border-radius: var(--shape-lg);
+      padding: 14px 16px;
+    }
+
+    .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
-      gap: 8px;
     }
 
-    .card-title {
-      font-size: 14px;
+    .card-label {
+      font-size: 13px;
       font-weight: 700;
-      color: var(--text);
+      color: var(--md-sys-color-on-surface-variant);
     }
 
-    .score-row {
+    .score-header {
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-bottom: 12px;
     }
 
-    .grade-box {
-      width: 64px;
-      height: 64px;
-      border-radius: 16px;
+    .grade-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: var(--md-sys-color-surface-container-highest);
+      color: var(--md-sys-color-on-surface);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: var(--surface-2);
-      border: 2px solid var(--border);
       flex-shrink: 0;
     }
 
-    .grade-box.good { border-color: var(--green); background: var(--green-dim); color: var(--green); }
-    .grade-box.mid { border-color: var(--amber); background: rgba(245, 158, 11, 0.15); color: var(--amber); }
-    .grade-box.bad { border-color: var(--red); background: var(--red-dim); color: var(--red); }
+    .grade-badge.good { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+    .grade-badge.mid { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+    .grade-badge.bad { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
 
-    .grade-letter { font-size: 26px; font-weight: 900; line-height: 1; }
-    .grade-score { font-size: 11px; font-weight: 700; opacity: 0.9; margin-top: 2px; }
+    .grade-char { font-size: 24px; font-weight: 800; line-height: 1; }
+    .grade-num { font-size: 11px; font-weight: 600; margin-top: 2px; opacity: 0.9; }
 
-    .coach-box {
-      flex: 1;
-      min-width: 0;
-    }
+    .coach-title { font-size: 14px; font-weight: 700; color: var(--md-sys-color-on-surface); margin-bottom: 3px; }
+    .coach-body { font-size: 12.5px; color: var(--md-sys-color-on-surface-variant); margin: 0; }
 
-    .coach-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: #F8FAFC;
-      margin-bottom: 4px;
-    }
-
-    .coach-text {
-      font-size: 13px;
-      color: #CBD5E1;
-      margin: 0;
-    }
-
-    .drill-box {
+    .drill-pill {
       margin-top: 10px;
       padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      border-left: 3px solid var(--cyan);
-      font-size: 12.5px;
-      color: #E2E8F0;
+      border-radius: var(--shape-md);
+      background: var(--md-sys-color-surface-container-high);
+      font-size: 12px;
+      color: var(--md-sys-color-on-surface);
     }
 
+    .drill-pill strong { color: var(--md-sys-color-primary); }
+
+    /* M3 Segmented Button Bar */
+    .m3-segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--shape-full);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--md-sys-color-outline-variant);
+      background: transparent;
+      color: var(--md-sys-color-on-surface-variant);
+      height: 36px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn:last-child { border-right: none; }
+
+    .seg-btn.active {
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Metrics Grid */
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
-    .metric {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
+    .metric-tile {
+      background: var(--md-sys-color-surface-container-high);
+      border-radius: var(--shape-md);
+      padding: 10px 12px;
     }
 
-    .metric.ok { border-color: rgba(16, 185, 129, 0.45); }
-    .metric.bad { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.08); }
-
-    .metric-label {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
+    .metric-tile.ok {
+      box-shadow: inset 0 0 0 1px rgba(106, 219, 174, 0.35);
     }
 
-    .metric-val {
-      font-size: 17px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
+    .metric-tile.bad {
+      background: rgba(147, 0, 10, 0.28);
+      box-shadow: inset 0 0 0 1px rgba(255, 180, 171, 0.45);
     }
 
-    .metric-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 6px;
-      background: var(--surface-2);
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 8px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 12.5px;
-      border-radius: 9px;
-    }
-
-    .tab-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-    }
-
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
+    .m-label { font-size: 11px; color: var(--md-sys-color-on-surface-variant); }
+    .m-val { font-size: 16px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .m-sub { font-size: 11px; color: var(--md-sys-color-on-surface-variant); margin-top: 1px; }
 
     /* Snapshots */
-    .snap-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .snap-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .snap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .snap-card {
+      background: var(--md-sys-color-surface-container-high);
+      border-radius: var(--shape-md);
       overflow: hidden;
       text-align: center;
     }
-
-    .snap-item img {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      object-fit: cover;
-      display: block;
-      background: #05080C;
-    }
-
-    .snap-placeholder {
+    .snap-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
+    .snap-empty {
       width: 100%;
       aspect-ratio: 3 / 4;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 11px;
-      color: var(--muted);
+      color: var(--md-sys-color-outline);
       padding: 6px;
     }
-
-    .snap-label {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 4px;
-      color: #CBD5E1;
-    }
+    .snap-cap { font-size: 11px; font-weight: 600; padding: 6px 4px; color: var(--md-sys-color-on-surface-variant); }
 
     /* History */
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 280px;
-      overflow-y: auto;
-    }
-
-    .history-item {
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+    .history-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       padding: 10px 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--shape-md);
+      background: var(--md-sys-color-surface-container-high);
       font-size: 12px;
     }
 
-    .history-meta {
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .sim-bar {
+    .sim-strip {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: var(--shape-lg);
+      background: var(--md-sys-color-surface-container-low);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span>AI Golf Swing Coach</span>
-    </div>
-    <div class="badges">
-      <span id="badgePose" class="badge">Pose 모델 대기</span>
-      <span id="badgeAI" class="badge">코칭 엔진 확인 중</span>
-    </div>
-  </header>
+  <div class="app-shell">
+    <!-- Large Edge-to-Edge Camera Stage -->
+    <section class="camera-section" id="cameraSection">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="stage"></canvas>
 
-  <main>
-    <!-- Left / Top: Camera & Overlay -->
-    <section class="stage-card">
-      <div class="stage-wrap">
-        <video id="video" playsinline muted autoplay></video>
-        <canvas id="stage"></canvas>
-
-        <div class="hud-top">
-          <div id="statePill" class="state-pill">
-            <span class="state-dot"></span>
-            <span id="stateText">카메라 시작 대기</span>
-          </div>
-          <div id="fpsPill" class="fps-pill">0 FPS</div>
+      <!-- Top Floating HUD -->
+      <div class="top-scrim">
+        <div id="statePill" class="status-chip">
+          <span class="status-dot"></span>
+          <span id="stateText">대기 중</span>
         </div>
-
-        <div id="hudAlert" class="hud-alert">
-          전면 카메라에서 2m 떨어져 어드레스 자세를 1.5초 유지하면 자동 시작됩니다.
-        </div>
-
-        <div id="startOverlay" class="stage-overlay-start">
-          <div style="font-size:20px;font-weight:800;">100% 로컬 골프 스윙 분석</div>
-          <div style="font-size:13px;color:#94A3B8;max-width:320px;">
-            외부 서버 전송 없이 갤럭시 GPU에서 관절 33개를 실시간 추적하고, 스웨이·헤드업·왼팔 각도를 즉시 음성 코칭합니다.
-          </div>
-          <button id="btnStartCam" class="primary" style="padding:13px 22px;font-size:15px;">
-            전면 카메라 시작
-          </button>
-          <div class="sim-bar">
-            <button id="btnSimGoodStart" class="accent">시뮬레이션 (정상 스윙)</button>
-            <button id="btnSimBadStart" class="warn-btn">시뮬레이션 (스웨이+헤드업)</button>
-          </div>
+        <div class="top-right-chips">
+          <span id="badgeWake" class="mini-chip">화면유지 OFF</span>
+          <span id="badgePose" class="mini-chip">Pose 대기</span>
+          <span id="fpsPill" class="mini-chip">0 FPS</span>
         </div>
       </div>
 
-      <div class="controls">
-        <button id="btnCaptureAddr" class="primary">기준점 즉시 캡처</button>
-        <button id="btnFlipCam">전/후면 전환</button>
-        <button id="btnHand">우타 (오른손)</button>
-        <button id="btnVoice" class="active-toggle">음성 코칭 ON</button>
-        <button id="btnSimGood" class="accent">시뮬: 정상</button>
-        <button id="btnSimBad" class="warn-btn">시뮬: 오류</button>
-        <button id="btnReplayTTS">음성 다시듣기</button>
-        <button id="btnResetState">대기 초기화</button>
+      <!-- Bottom Floating Toast + Compact Buttons -->
+      <div class="bottom-scrim">
+        <div id="hudAlert" class="hud-toast">
+          전신이 보이게 2m 떨어져 어드레스 자세를 1.2초 유지하세요
+        </div>
+        <div class="compact-toolbar">
+          <button id="btnCaptureAddr" class="m3-btn filled" title="기준점 즉시 캡처">
+            <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.94 3A8.99 8.99 0 0 0 13 3.06V1h-2v2.06A8.99 8.99 0 0 0 3.06 11H1v2h2.06A8.99 8.99 0 0 0 11 20.94V23h2v-2.06A8.99 8.99 0 0 0 20.94 13H23v-2h-2.06ZM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg>
+            기준고정
+          </button>
+          <button id="btnFlipCam" class="m3-btn icon-only" title="전/후면 카메라 전환">
+            <svg viewBox="0 0 24 24"><path d="M20 4h-3.17L15 2H9L7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-5 11.5V13H9v2.5L5.5 12 9 8.5V11h6V8.5l3.5 3.5-3.5 3.5Z"/></svg>
+          </button>
+          <button id="btnHand" class="m3-btn" title="우타/좌타 전환">우타</button>
+          <button id="btnVoice" class="m3-btn active" title="음성 코칭 켜기/끄기">
+            <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77Z"/></svg>
+            음성
+          </button>
+          <button id="btnReplayTTS" class="m3-btn icon-only" title="코칭 음성 다시 듣기">
+            <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8Z"/></svg>
+          </button>
+          <button id="btnResetState" class="m3-btn icon-only" title="대기 상태 초기화">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Start Overlay -->
+      <div id="startOverlay" class="start-overlay">
+        <div class="m3-hero-card">
+          <div class="hero-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm7 7h-6v13h-2v-6H9v6H7V9H5V7h14v2Z"/></svg>
+          </div>
+          <h1 class="hero-title">AI Golf Swing Coach</h1>
+          <p class="hero-desc">
+            100% 로컬 3D 관절 추적 · 화면 자동 꺼짐 방지 · 실시간 음성 코칭
+          </p>
+          <button id="btnStartCam" class="m3-btn filled hero-cta">
+            <svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"/></svg>
+            전면 카메라 시작
+          </button>
+          <div class="hero-sim-row">
+            <button id="btnSimGoodStart" class="m3-btn tonal">시뮬: 정상 스윙</button>
+            <button id="btnSimBadStart" class="m3-btn">시뮬: 스웨이 오류</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Right / Bottom: Analysis Dashboard -->
-    <section class="panel">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">원포인트 AI 코칭 리포트</span>
-          <span id="coachSource" class="badge">대기 중</span>
+    <!-- Material 3 Sheet: Coaching Report & Details -->
+    <section class="sheet-section">
+      <div class="drag-handle"></div>
+
+      <!-- Coaching Summary Card -->
+      <div class="m3-card">
+        <div class="card-top">
+          <span class="card-label">원포인트 AI 코칭</span>
+          <span id="badgeAI" class="mini-chip">로컬 엔진</span>
         </div>
 
-        <div class="score-row">
-          <div id="gradeBox" class="grade-box">
-            <div id="gradeLetter" class="grade-letter">-</div>
-            <div id="gradeScore" class="grade-score">--점</div>
+        <div class="score-header">
+          <div id="gradeBox" class="grade-badge">
+            <div id="gradeLetter" class="grade-char">-</div>
+            <div id="gradeScore" class="grade-num">--점</div>
           </div>
-          <div class="coach-box">
+          <div style="flex:1;min-width:0;">
             <div id="coachTitle" class="coach-title">스윙을 감지하면 핵심 1가지를 교정합니다</div>
-            <p id="coachText" class="coach-text">카메라를 켜고 어드레스 자세를 유지하거나, 하단 시뮬레이션 버튼으로 즉시 테스트해 보세요.</p>
+            <p id="coachText" class="coach-body">카메라를 켜고 어드레스 자세를 유지하거나 아래 시뮬레이션으로 테스트해 보세요.</p>
           </div>
         </div>
 
-        <div id="drillBox" class="drill-box">
-          <strong>추천 드릴:</strong> 전면 카메라를 거울처럼 보며 머리 고정 원 안에 얼굴이 머물도록 빈 스윙부터 시작해 보세요.
+        <div id="drillBox" class="drill-pill">
+          <strong>추천 드릴:</strong> 초록색 머리 고정 원 안에 얼굴이 머물도록 천천히 백스윙 리듬을 맞춰보세요.
         </div>
       </div>
 
-      <div class="card">
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="metrics">5대 지표</button>
-          <button class="tab-btn" data-tab="snaps">스냅샷 (3단계)</button>
-          <button class="tab-btn" data-tab="history">로컬 기록</button>
+      <!-- Segmented Tabs Card -->
+      <div class="m3-card">
+        <div class="m3-segmented">
+          <button class="seg-btn active" data-tab="metrics">5대 지표</button>
+          <button class="seg-btn" data-tab="snaps">스냅샷</button>
+          <button class="seg-btn" data-tab="history">기록</button>
         </div>
 
-        <!-- Tab 1: Metrics -->
         <div id="tab-metrics" class="tab-pane active">
           <div class="metrics-grid">
-            <div id="mHead" class="metric">
-              <div class="metric-label">머리 고정력 (헤드업)</div>
-              <div id="vHead" class="metric-val">--</div>
-              <div id="sHead" class="metric-sub">기준: 12% 이하</div>
+            <div id="mHead" class="metric-tile">
+              <div class="m-label">머리 고정력</div>
+              <div id="vHead" class="m-val">--</div>
+              <div id="sHead" class="m-sub">기준 18% 이하</div>
             </div>
-            <div id="mSway" class="metric">
-              <div class="metric-label">골반 스웨이</div>
-              <div id="vSway" class="metric-val">--</div>
-              <div id="sSway" class="metric-sub">기준: 14% 이하</div>
+            <div id="mSway" class="metric-tile">
+              <div class="m-label">골반 스웨이</div>
+              <div id="vSway" class="m-val">--</div>
+              <div id="sSway" class="m-sub">기준 20% 이하</div>
             </div>
-            <div id="mArm" class="metric">
-              <div class="metric-label">리드암 펴짐 (치킨윙)</div>
-              <div id="vArm" class="metric-val">--</div>
-              <div id="sArm" class="metric-sub">기준: 160° 이상</div>
+            <div id="mArm" class="metric-tile">
+              <div class="m-label">리드암 3D 각도</div>
+              <div id="vArm" class="m-val">--</div>
+              <div id="sArm" class="m-sub">기준 145° 이상</div>
             </div>
-            <div id="mPivot" class="metric">
-              <div class="metric-label">상체 축 (리버스 피벗)</div>
-              <div id="vPivot" class="metric-val">--</div>
-              <div id="sPivot" class="metric-sub">기준: 역기울기 없음</div>
+            <div id="mPivot" class="metric-tile">
+              <div class="m-label">리버스 피벗</div>
+              <div id="vPivot" class="m-val">--</div>
+              <div id="sPivot" class="m-sub">기준 12° 이하</div>
             </div>
-            <div id="mTempo" class="metric" style="grid-column: span 2;">
-              <div class="metric-label">스윙 템포 (백스윙 : 다운스윙)</div>
-              <div id="vTempo" class="metric-val">--</div>
-              <div id="sTempo" class="metric-sub">투어 프로 이상적 비율 3.0 : 1</div>
+            <div id="mTempo" class="metric-tile" style="grid-column: span 2;">
+              <div class="m-label">스윙 템포 (백스윙 : 다운스윙)</div>
+              <div id="vTempo" class="m-val">--</div>
+              <div id="sTempo" class="m-sub">권장 2.0 ~ 4.2 : 1 (프로 3.0 : 1)</div>
             </div>
           </div>
         </div>
 
-        <!-- Tab 2: Snapshots -->
         <div id="tab-snaps" class="tab-pane">
           <div class="snap-grid">
-            <div class="snap-item">
-              <div id="snapAddrWrap" class="snap-placeholder">어드레스 대기</div>
-              <div class="snap-label">1. 어드레스</div>
+            <div class="snap-card">
+              <div id="snapAddrWrap" class="snap-empty">대기</div>
+              <div class="snap-cap">1. 어드레스</div>
             </div>
-            <div class="snap-item">
-              <div id="snapTopWrap" class="snap-placeholder">백스윙 탑 대기</div>
-              <div class="snap-label">2. 백스윙 탑</div>
+            <div class="snap-card">
+              <div id="snapTopWrap" class="snap-empty">대기</div>
+              <div class="snap-cap">2. 백스윙 탑</div>
             </div>
-            <div class="snap-item">
-              <div id="snapImpactWrap" class="snap-placeholder">임팩트 대기</div>
-              <div class="snap-label">3. 임팩트</div>
+            <div class="snap-card">
+              <div id="snapImpactWrap" class="snap-empty">대기</div>
+              <div class="snap-cap">3. 임팩트</div>
             </div>
           </div>
         </div>
 
-        <!-- Tab 3: History -->
         <div id="tab-history" class="tab-pane">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span style="font-size:12px;color:#94A3B8;">기기에 저장된 최근 스윙 기록</span>
-            <button id="btnClearHistory" style="padding:5px 10px;font-size:11px;">기록 삭제</button>
+            <span style="font-size:11.5px;color:var(--md-sys-color-on-surface-variant);">기기 저장 최근 스윙</span>
+            <button id="btnClearHistory" class="m3-btn" style="height:28px;padding:0 10px;font-size:11px;">기록 삭제</button>
           </div>
           <div id="historyList" class="history-list"></div>
         </div>
       </div>
+
+      <!-- Compact Simulation Test Strip -->
+      <div class="sim-strip">
+        <span style="font-size:12px;color:var(--md-sys-color-on-surface-variant);font-weight:600;">테스트 모드</span>
+        <div style="display:flex;gap:6px;">
+          <button id="btnSimGood" class="m3-btn tonal" style="height:30px;padding:0 10px;font-size:11.5px;">정상 스윙</button>
+          <button id="btnSimBad" class="m3-btn" style="height:30px;padding:0 10px;font-size:11.5px;">오류 스윙</button>
+        </div>
+      </div>
     </section>
-  </main>
+  </div>
 
   <script type="module">
     import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
-    // DOM Elements
+    const cameraSection = document.getElementById("cameraSection");
     const video = document.getElementById("video");
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d");
 
     const startOverlay = document.getElementById("startOverlay");
     const badgePose = document.getElementById("badgePose");
+    const badgeWake = document.getElementById("badgeWake");
     const badgeAI = document.getElementById("badgeAI");
     const statePill = document.getElementById("statePill");
     const stateText = document.getElementById("stateText");
@@ -686,55 +744,90 @@
     const coachTitle = document.getElementById("coachTitle");
     const coachText = document.getElementById("coachText");
     const drillBox = document.getElementById("drillBox");
-    const coachSource = document.getElementById("coachSource");
 
-    // App State
     const APP = {
       poseLandmarker: null,
       stream: null,
-      facingMode: "user", // user = front camera (mirrored)
-      handedness: "right", // right or left
+      wakeLock: null,
+      facingMode: "user",
+      handedness: "right",
       voiceEnabled: true,
       nanoSession: null,
       lastSpeech: "",
-      mode: "idle", // idle | camera | sim
-      simType: "good", // good | bad
+      mode: "idle",
+      simType: "good",
       simStartTime: 0,
-      lastLandmarks: null,
+      smoothLm: null,
+      lastWorldLm: null,
+      drawRect: { dx: 0, dy: 0, dw: 480, dh: 640 },
 
-      // Swing State Machine: WAITING | ADDRESS_HOLD | SWING_ACTIVE | RESULT
       state: "WAITING",
       holdStart: 0,
       prevAnchor: null,
       addressRef: null,
 
-      // Swing Tracking Data
       swingStartTime: 0,
       topTime: 0,
       impactTime: 0,
       topWristY: 999,
+      bottomWristY: -999,
       downswingStarted: false,
       impactPassed: false,
-      finishCalmStart: 0,
       backswingTrail: [],
       downswingTrail: [],
-      maxHeadDeltaRatio: 0,
-      maxSwayRatio: 0,
-      minLeadArmAngle: 180,
-      topLeadArmAngle: 180,
+      headSamples: [],
+      swaySamples: [],
+      topLeadArmAngle: 165,
       reversePivotAngle: 0,
       snapshots: { addr: null, top: null, impact: null },
       resultResetTimer: null,
 
-      // FPS
       frameCount: 0,
       fpsTimer: performance.now(),
       lastVideoTime: -1
     };
 
-    const HISTORY_KEY = "galaxy_golf_coach_history_v1";
+    const HISTORY_KEY = "galaxy_golf_coach_history_m3";
 
-    // Utility: Audio Beep via Web Audio API
+    // Screen Wake Lock (Keep Screen Always On while Camera Active)
+    function updateWakeBadge(active) {
+      badgeWake.textContent = active ? "화면유지 ON" : "화면유지 OFF";
+      badgeWake.classList.toggle("on", active);
+    }
+
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator)) {
+        badgeWake.textContent = "유지 미지원";
+        return;
+      }
+      try {
+        if (APP.wakeLock) return;
+        APP.wakeLock = await navigator.wakeLock.request("screen");
+        updateWakeBadge(true);
+        APP.wakeLock.addEventListener("release", () => {
+          APP.wakeLock = null;
+          updateWakeBadge(false);
+        });
+      } catch (err) {
+        updateWakeBadge(false);
+        console.warn("Wake Lock 요청 실패:", err);
+      }
+    }
+
+    async function releaseWakeLock() {
+      if (APP.wakeLock) {
+        try { await APP.wakeLock.release(); } catch (_) {}
+        APP.wakeLock = null;
+      }
+      updateWakeBadge(false);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && APP.mode === "camera") {
+        requestWakeLock();
+      }
+    });
+
     function playBeep(freq = 880, duration = 0.14) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -753,7 +846,6 @@
       } catch (_) {}
     }
 
-    // Utility: Korean TTS
     function speakKorean(text) {
       APP.lastSpeech = text;
       if (!APP.voiceEnabled || !("speechSynthesis" in window)) return;
@@ -762,7 +854,6 @@
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = "ko-KR";
         utter.rate = 1.03;
-        utter.pitch = 1.0;
         const voices = window.speechSynthesis.getVoices();
         const koVoice = voices.find(v => v.lang.startsWith("ko"));
         if (koVoice) utter.voice = koVoice;
@@ -770,7 +861,6 @@
       } catch (_) {}
     }
 
-    // Detect On-Device Gemini Nano (Chrome Built-in AI)
     async function detectOnDeviceAI() {
       try {
         const api = window.LanguageModel || (window.ai && window.ai.languageModel);
@@ -778,22 +868,21 @@
           const avail = api.availability ? await api.availability() : "readily";
           if (avail === "available" || avail === "readily") {
             APP.nanoSession = await api.create({
-              systemPrompt: "너는 한국어 골프 스윙 전문 코치다. 주어진 생체역학 수치를 보고 가장 시급한 교정 포인트 1가지만 2문장 이내로 간결하고 친절하게 조언하라."
+              systemPrompt: "너는 한국어 골프 스윙 전문 코치다. 주어진 생체역학 수치를 보고 가장 시급한 교정 포인트 1가지만 2문장 이내로 간결하게 조언하라."
             });
-            badgeAI.textContent = "Gemini Nano 온디바이스 연결됨";
+            badgeAI.textContent = "Gemini Nano";
             badgeAI.classList.add("ai");
             return;
           }
         }
       } catch (_) {}
-      badgeAI.textContent = "로컬 프로 코칭 엔진 활성";
-      badgeAI.classList.add("ok");
+      badgeAI.textContent = "로컬 프로 엔진";
+      badgeAI.classList.add("on");
     }
 
-    // Initialize MediaPipe Pose Landmarker (GPU first, CPU fallback)
     async function initPoseModel() {
       if (APP.poseLandmarker) return true;
-      badgePose.textContent = "Pose 모델 로딩 중...";
+      badgePose.textContent = "모델 로딩...";
       try {
         const vision = await FilesetResolver.forVisionTasks(
           "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
@@ -805,40 +894,37 @@
             baseOptions: { modelAssetPath: modelUrl, delegate: "GPU" },
             runningMode: "VIDEO",
             numPoses: 1,
-            minPoseDetectionConfidence: 0.5,
-            minPosePresenceConfidence: 0.5,
-            minTrackingConfidence: 0.5
+            minPoseDetectionConfidence: 0.55,
+            minPosePresenceConfidence: 0.55,
+            minTrackingConfidence: 0.55
           });
-          badgePose.textContent = "GPU Pose 활성";
-          badgePose.classList.add("ok");
+          badgePose.textContent = "GPU 3D";
+          badgePose.classList.add("on");
         } catch (_) {
           APP.poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
             baseOptions: { modelAssetPath: modelUrl, delegate: "CPU" },
             runningMode: "VIDEO",
             numPoses: 1
           });
-          badgePose.textContent = "CPU Pose 활성";
-          badgePose.classList.add("ok");
+          badgePose.textContent = "CPU 3D";
+          badgePose.classList.add("on");
         }
         return true;
       } catch (err) {
-        badgePose.textContent = "Pose 로드 실패";
-        hudAlert.textContent = "Pose AI 모델 로드에 실패했습니다. 네트워크 상태를 확인해 주세요.";
+        badgePose.textContent = "로드 실패";
+        hudAlert.textContent = "Pose 모델 로드 실패. 네트워크를 확인해 주세요.";
         hudAlert.classList.add("warn");
-        console.error(err);
         return false;
       }
     }
 
-    // Start Camera
     async function startCamera() {
       startOverlay.classList.add("hidden");
       APP.mode = "camera";
+      APP.smoothLm = null;
       resetSwingState();
 
-      if (APP.stream) {
-        APP.stream.getTracks().forEach(t => t.stop());
-      }
+      if (APP.stream) APP.stream.getTracks().forEach(t => t.stop());
 
       try {
         APP.stream = await navigator.mediaDevices.getUserMedia({
@@ -852,51 +938,91 @@
         });
         video.srcObject = APP.stream;
         await video.play();
+        await requestWakeLock();
         resizeCanvas();
         await initPoseModel();
-        setStateUI("WAITING", "어드레스 대기 중");
+        setStateUI("WAITING", "어드레스 대기");
       } catch (err) {
         APP.mode = "idle";
+        await releaseWakeLock();
         startOverlay.classList.remove("hidden");
-        hudAlert.textContent = "카메라 권한이 거부되었거나 HTTPS 환경이 아닙니다. 시뮬레이션 모드로 먼저 테스트해 보세요.";
+        hudAlert.textContent = "카메라 권한이 거부되었습니다. 브라우저 설정에서 허용해 주세요.";
         hudAlert.classList.add("warn");
       }
     }
 
     function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = Math.max(480, Math.round(rect.width * Math.min(window.devicePixelRatio || 1, 2)));
-      canvas.height = Math.max(640, Math.round(rect.height * Math.min(window.devicePixelRatio || 1, 2)));
+      const rect = cameraSection.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(480, Math.round(rect.width * dpr));
+      canvas.height = Math.max(640, Math.round(rect.height * dpr));
+      APP.drawRect = { dx: 0, dy: 0, dw: canvas.width, dh: canvas.height };
     }
-    window.addEventListener("resize", resizeCanvas);
+    new ResizeObserver(resizeCanvas).observe(cameraSection);
 
-    // Math Helpers
-    function dist(a, b) {
-      return Math.hypot(a.x - b.x, a.y - b.y);
+    function getAspect() {
+      if (APP.mode === "camera" && video.videoWidth && video.videoHeight) {
+        return video.videoWidth / video.videoHeight;
+      }
+      return canvas.width / Math.max(1, canvas.height);
     }
 
-    function angleDeg(a, b, c) {
-      const v1x = a.x - b.x, v1y = a.y - b.y;
-      const v2x = c.x - b.x, v2y = c.y - b.y;
+    function distAspect(a, b) {
+      const aspect = getAspect();
+      return Math.hypot((a.x - b.x) * aspect, a.y - b.y);
+    }
+
+    function angleDeg3D(a, b, c) {
+      const v1x = a.x - b.x, v1y = a.y - b.y, v1z = (a.z || 0) - (b.z || 0);
+      const v2x = c.x - b.x, v2y = c.y - b.y, v2z = (c.z || 0) - (b.z || 0);
+      const dot = v1x * v2x + v1y * v2y + v1z * v2z;
+      const mag = Math.hypot(v1x, v1y, v1z) * Math.hypot(v2x, v2y, v2z);
+      if (!mag) return 170;
+      return (Math.acos(Math.max(-1, Math.min(1, dot / mag))) * 180) / Math.PI;
+    }
+
+    function angleDeg2DAspect(a, b, c) {
+      const aspect = getAspect();
+      const v1x = (a.x - b.x) * aspect, v1y = a.y - b.y;
+      const v2x = (c.x - b.x) * aspect, v2y = c.y - b.y;
       const dot = v1x * v2x + v1y * v2y;
       const mag = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
-      if (!mag) return 180;
-      const cos = Math.max(-1, Math.min(1, dot / mag));
-      return (Math.acos(cos) * 180) / Math.PI;
+      if (!mag) return 170;
+      return (Math.acos(Math.max(-1, Math.min(1, dot / mag))) * 180) / Math.PI;
+    }
+
+    function percentile(arr, p) {
+      if (!arr.length) return 0;
+      const sorted = [...arr].sort((a, b) => a - b);
+      return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
+    }
+
+    function smoothLandmarks(rawLm) {
+      const alpha = 0.48;
+      if (!APP.smoothLm || APP.smoothLm.length !== rawLm.length) {
+        APP.smoothLm = rawLm.map(p => ({ x: p.x, y: p.y, z: p.z || 0, visibility: p.visibility ?? 1 }));
+        return APP.smoothLm;
+      }
+      for (let i = 0; i < rawLm.length; i++) {
+        APP.smoothLm[i].x = APP.smoothLm[i].x * (1 - alpha) + rawLm[i].x * alpha;
+        APP.smoothLm[i].y = APP.smoothLm[i].y * (1 - alpha) + rawLm[i].y * alpha;
+        APP.smoothLm[i].z = APP.smoothLm[i].z * (1 - alpha) + (rawLm[i].z || 0) * alpha;
+      }
+      return APP.smoothLm;
     }
 
     function isMirrored() {
       return APP.mode === "camera" && APP.facingMode === "user";
     }
 
+    // Exact pixel-aligned mapping matching cover-fit video drawRect
     function toCanvasPt(lm) {
-      const x = isMirrored() ? (1 - lm.x) * canvas.width : lm.x * canvas.width;
-      const y = lm.y * canvas.height;
-      return { x, y };
+      const { dx, dy, dw, dh } = APP.drawRect;
+      const nx = isMirrored() ? (1 - lm.x) : lm.x;
+      return { x: dx + nx * dw, y: dy + lm.y * dh };
     }
 
     function getLeadIndices() {
-      // Right-handed golfer: lead arm = left (11,13,15), trail hip = right (24), lead hip = left (23)
       if (APP.handedness === "right") {
         return { sh: 11, el: 13, wr: 15, trailHip: 24, leadHip: 23, trailWr: 16 };
       }
@@ -906,7 +1032,7 @@
     function setStateUI(state, label) {
       APP.state = state;
       stateText.textContent = label;
-      statePill.className = "state-pill";
+      statePill.className = "status-chip";
       if (state === "ADDRESS_HOLD") statePill.classList.add("hold");
       if (state === "SWING_ACTIVE") statePill.classList.add("active");
       if (state === "RESULT") statePill.classList.add("result");
@@ -921,19 +1047,18 @@
       APP.topTime = 0;
       APP.impactTime = 0;
       APP.topWristY = 999;
+      APP.bottomWristY = -999;
       APP.downswingStarted = false;
       APP.impactPassed = false;
-      APP.finishCalmStart = 0;
       APP.backswingTrail = [];
       APP.downswingTrail = [];
-      APP.maxHeadDeltaRatio = 0;
-      APP.maxSwayRatio = 0;
-      APP.minLeadArmAngle = 180;
-      APP.topLeadArmAngle = 180;
+      APP.headSamples = [];
+      APP.swaySamples = [];
+      APP.topLeadArmAngle = 165;
       APP.reversePivotAngle = 0;
       hudAlert.classList.remove("warn");
-      hudAlert.textContent = "전면 카메라에서 2m 떨어져 어드레스 자세를 1.5초 유지하면 자동 시작됩니다.";
-      setStateUI("WAITING", "어드레스 대기 중");
+      hudAlert.textContent = "전신이 보이게 2m 떨어져 어드레스 자세를 1.2초 유지하세요";
+      setStateUI("WAITING", "어드레스 대기");
     }
 
     function lockAddressReference(lm) {
@@ -943,13 +1068,12 @@
       const hipL = lm[23], hipR = lm[24];
       const wrL = lm[15], wrR = lm[16];
 
-      const shoulderWidth = Math.max(0.05, dist(shL, shR));
-      const hipWidth = Math.max(0.04, dist(hipL, hipR));
-      const wristMid = { x: (wrL.x + wrR.x) / 2, y: (wrL.y + wrR.y) / 2 };
-      const hipMid = { x: (hipL.x + hipR.x) / 2, y: (hipL.y + hipR.y) / 2 };
+      const shoulderWidth = Math.max(0.06, distAspect(shL, shR));
+      const hipWidth = Math.max(0.05, distAspect(hipL, hipR));
       const shMid = { x: (shL.x + shR.x) / 2, y: (shL.y + shR.y) / 2 };
-
-      // Dynamic trail direction in raw normalized X coordinates
+      const hipMid = { x: (hipL.x + hipR.x) / 2, y: (hipL.y + hipR.y) / 2 };
+      const torsoLen = Math.max(0.1, distAspect(shMid, hipMid));
+      const wristMid = { x: (wrL.x + wrR.x) / 2, y: (wrL.y + wrR.y) / 2 };
       const trailSign = Math.sign(lm[idx.trailHip].x - lm[idx.leadHip].x) || -1;
 
       APP.addressRef = {
@@ -961,6 +1085,7 @@
         leadHipX: lm[idx.leadHip].x,
         shoulderWidth,
         hipWidth,
+        torsoLen,
         trailSign
       };
 
@@ -968,34 +1093,36 @@
       APP.topTime = 0;
       APP.impactTime = 0;
       APP.topWristY = wristMid.y;
+      APP.bottomWristY = wristMid.y;
       APP.downswingStarted = false;
       APP.impactPassed = false;
-      APP.finishCalmStart = 0;
       APP.backswingTrail = [];
       APP.downswingTrail = [];
-      APP.maxHeadDeltaRatio = 0;
-      APP.maxSwayRatio = 0;
-      APP.minLeadArmAngle = 180;
-      APP.topLeadArmAngle = 180;
+      APP.headSamples = [];
+      APP.swaySamples = [];
+      APP.topLeadArmAngle = 165;
       APP.reversePivotAngle = 0;
       APP.snapshots = { addr: captureSnapshot(), top: null, impact: null };
 
       playBeep(920, 0.16);
-      setStateUI("SWING_ACTIVE", "스윙 추적 중 (자유롭게 스윙하세요)");
+      setStateUI("SWING_ACTIVE", "스윙 추적 중");
       hudAlert.classList.remove("warn");
-      hudAlert.textContent = "기준선 고정 완료! 백스윙부터 피니시까지 자연스럽게 스윙하세요.";
+      hudAlert.textContent = "기준선 고정 완료 · 자연스럽게 스윙하세요";
     }
 
     function captureSnapshot() {
-      try {
-        return canvas.toDataURL("image/jpeg", 0.72);
-      } catch (_) {
-        return null;
-      }
+      try { return canvas.toDataURL("image/jpeg", 0.72); } catch (_) { return null; }
     }
 
-    // Core Swing Analysis Pipeline
-    function processPose(lm, now) {
+    function computeLeadArmAngle(lm, worldLm) {
+      const idx = getLeadIndices();
+      if (worldLm && worldLm[idx.sh] && worldLm[idx.el] && worldLm[idx.wr]) {
+        return angleDeg3D(worldLm[idx.sh], worldLm[idx.el], worldLm[idx.wr]);
+      }
+      return angleDeg2DAspect(lm[idx.sh], lm[idx.el], lm[idx.wr]);
+    }
+
+    function processPose(lm, worldLm, now) {
       const idx = getLeadIndices();
       const nose = lm[0];
       const shL = lm[11], shR = lm[12];
@@ -1004,57 +1131,54 @@
       const wristMid = { x: (wrL.x + wrR.x) / 2, y: (wrL.y + wrR.y) / 2 };
       const hipMid = { x: (hipL.x + hipR.x) / 2, y: (hipL.y + hipR.y) / 2 };
       const shMid = { x: (shL.x + shR.x) / 2, y: (shL.y + shR.y) / 2 };
+      const leadArmAngle = computeLeadArmAngle(lm, worldLm);
 
-      // 1. WAITING / ADDRESS_HOLD
       if (APP.state === "WAITING" || APP.state === "ADDRESS_HOLD") {
-        const handsLow = wristMid.y > hipMid.y - 0.08;
+        const handsLow = wristMid.y > shMid.y + 0.08;
         const anchor = { x: (nose.x + hipMid.x) / 2, y: (nose.y + hipMid.y) / 2 };
-        const move = APP.prevAnchor ? dist(anchor, APP.prevAnchor) : 0;
+        const move = APP.prevAnchor ? distAspect(anchor, APP.prevAnchor) : 0;
         APP.prevAnchor = anchor;
 
-        if (handsLow && move < 0.014) {
+        if (handsLow && move < 0.018) {
           if (APP.state === "WAITING") {
             APP.holdStart = now;
-            setStateUI("ADDRESS_HOLD", "어드레스 감지 중...");
+            setStateUI("ADDRESS_HOLD", "어드레스 감지 중");
           }
-          const elapsed = now - APP.holdStart;
-          if (elapsed >= 1500) {
-            lockAddressReference(lm);
-          }
+          if (now - APP.holdStart >= 1200) lockAddressReference(lm);
         } else if (APP.state === "ADDRESS_HOLD") {
           APP.holdStart = 0;
-          setStateUI("WAITING", "어드레스 대기 중");
+          setStateUI("WAITING", "어드레스 대기");
         }
-        return { headAlert: false, swayAlert: false, leadArmAngle: angleDeg(lm[idx.sh], lm[idx.el], lm[idx.wr]) };
+        return { headAlert: false, swayAlert: false, leadArmAngle };
       }
 
-      // 2. SWING_ACTIVE
       if (APP.state === "SWING_ACTIVE" && APP.addressRef) {
         const ref = APP.addressRef;
-        const leadArmAngle = angleDeg(lm[idx.sh], lm[idx.el], lm[idx.wr]);
+        const aspect = getAspect();
 
-        // Head movement ratio relative to shoulder width
-        const headDelta = dist(nose, ref.nose) / ref.shoulderWidth;
-        const headAlert = headDelta > 0.14;
+        const curTorso = distAspect(shMid, hipMid);
+        if (Math.abs(curTorso - ref.torsoLen) / ref.torsoLen > 0.28) {
+          if (APP.downswingStarted) finalizeSwing();
+          return { headAlert: false, swayAlert: false, leadArmAngle };
+        }
 
-        // Pelvis sway: trail hip pushing beyond trail limit line in trailSign direction
-        const trailShift = (lm[idx.trailHip].x - ref.trailHipX) * ref.trailSign;
+        const headDelta = distAspect(nose, ref.nose) / ref.shoulderWidth;
+        const trailShift = ((lm[idx.trailHip].x - ref.trailHipX) * aspect) * ref.trailSign;
         const swayRatio = Math.max(0, trailShift / ref.hipWidth);
-        const swayAlert = swayRatio > 0.14;
+        const headAlert = headDelta > 0.20;
+        const swayAlert = swayRatio > 0.22;
 
-        // Detect backswing start (hands lift above address wrist height)
         const lift = ref.wristMid.y - wristMid.y;
-        if (!APP.swingStartTime && lift > ref.shoulderWidth * 0.25) {
+        if (!APP.swingStartTime && lift > ref.torsoLen * 0.22) {
           APP.swingStartTime = now;
           APP.topWristY = wristMid.y;
+          APP.topTime = now;
         }
 
         if (APP.swingStartTime) {
-          // Record max deviations before finish
           if (!APP.impactPassed) {
-            APP.maxHeadDeltaRatio = Math.max(APP.maxHeadDeltaRatio, headDelta);
-            APP.maxSwayRatio = Math.max(APP.maxSwayRatio, swayRatio);
-            APP.minLeadArmAngle = Math.min(APP.minLeadArmAngle, leadArmAngle);
+            APP.headSamples.push(headDelta);
+            APP.swaySamples.push(swayRatio);
           }
 
           if (!APP.downswingStarted) {
@@ -1063,160 +1187,158 @@
               APP.topWristY = wristMid.y;
               APP.topTime = now;
               APP.topLeadArmAngle = leadArmAngle;
-              // Spine tilt toward target (-trailSign) at backswing top indicates reverse pivot
-              const spineDx = (shMid.x - hipMid.x) * (-ref.trailSign);
-              const spineDy = Math.max(0.05, hipMid.y - shMid.y);
+              const spineDx = ((shMid.x - hipMid.x) * aspect) * (-ref.trailSign);
+              const spineDy = Math.max(0.06, hipMid.y - shMid.y);
               APP.reversePivotAngle = (Math.atan2(spineDx, spineDy) * 180) / Math.PI;
               APP.snapshots.top = captureSnapshot();
             }
-            // Transition to downswing
-            if (ref.wristMid.y - APP.topWristY > ref.shoulderWidth * 0.55 && wristMid.y > APP.topWristY + 0.045) {
+            const peakLift = ref.wristMid.y - APP.topWristY;
+            if (peakLift > ref.torsoLen * 0.35 && wristMid.y > APP.topWristY + ref.torsoLen * 0.12) {
               APP.downswingStarted = true;
+              APP.bottomWristY = wristMid.y;
             }
           } else {
             APP.downswingTrail.push(toCanvasPt(wristMid));
-            // Impact detection: wrists return near address height
-            if (!APP.impactPassed && wristMid.y >= ref.wristMid.y - 0.06) {
-              APP.impactPassed = true;
-              APP.impactTime = now;
-              APP.snapshots.impact = captureSnapshot();
-              playBeep(1180, 0.1);
-            }
-            // Finish detection
-            if (APP.impactPassed) {
-              if (!APP.finishCalmStart && now - APP.impactTime > 550) {
-                finalizeSwing();
+            if (!APP.impactPassed) {
+              if (wristMid.y > APP.bottomWristY) {
+                APP.bottomWristY = wristMid.y;
+                APP.impactTime = now;
               }
+              const returnedNearAddress = wristMid.y >= ref.wristMid.y - ref.torsoLen * 0.22;
+              const risingIntoFinish = (APP.bottomWristY - APP.topWristY > ref.torsoLen * 0.25) && (wristMid.y < APP.bottomWristY - ref.torsoLen * 0.08);
+              if (returnedNearAddress || risingIntoFinish) {
+                APP.impactPassed = true;
+                if (!APP.impactTime) APP.impactTime = now;
+                APP.snapshots.impact = captureSnapshot();
+                playBeep(1180, 0.1);
+              }
+            } else if (now - APP.impactTime > 450) {
+              finalizeSwing();
             }
           }
 
-          // Safety timeout if user stopped mid-swing
-          if (now - APP.swingStartTime > 5000 && APP.downswingStarted) {
+          if (APP.downswingStarted && now - APP.topTime > 1500) {
+            if (!APP.impactTime) APP.impactTime = APP.topTime + 320;
             finalizeSwing();
+          } else if (!APP.downswingStarted && now - APP.swingStartTime > 3200) {
+            APP.swingStartTime = 0;
+            APP.backswingTrail = [];
+            APP.headSamples = [];
+            APP.swaySamples = [];
           }
         }
 
         if (headAlert) {
-          hudAlert.textContent = "주의: 헤드업 감지! 머리가 기준 원을 벗어났습니다.";
+          hudAlert.textContent = "헤드업 주의 · 머리가 기준 원을 벗어났습니다";
           hudAlert.classList.add("warn");
         } else if (swayAlert) {
-          hudAlert.textContent = "주의: 골반 스웨이 감지! 뒷골반이 제한선을 밀고 나갔습니다.";
+          hudAlert.textContent = "스웨이 주의 · 뒷골반이 제한선을 밀었습니다";
           hudAlert.classList.add("warn");
         } else {
           hudAlert.classList.remove("warn");
-          hudAlert.textContent = APP.swingStartTime ? "스윙 분석 중..." : "어드레스 고정됨 — 스윙을 시작하세요.";
+          hudAlert.textContent = APP.swingStartTime ? "스윙 분석 중..." : "기준선 고정됨 · 스윙을 시작하세요";
         }
-
         return { headAlert, swayAlert, leadArmAngle };
       }
-
-      return { headAlert: false, swayAlert: false, leadArmAngle: angleDeg(lm[idx.sh], lm[idx.el], lm[idx.wr]) };
+      return { headAlert: false, swayAlert: false, leadArmAngle };
     }
 
-    // Finalize Swing & Generate Coaching
     async function finalizeSwing() {
+      if (APP.state === "RESULT") return;
       setStateUI("RESULT", "분석 완료");
 
-      const backMs = Math.max(350, (APP.topTime || APP.swingStartTime + 750) - APP.swingStartTime);
-      const downMs = Math.max(150, (APP.impactTime || APP.topTime + 260) - (APP.topTime || APP.swingStartTime + 750));
+      const backMs = Math.max(300, Math.min(2000, (APP.topTime || APP.swingStartTime + 750) - APP.swingStartTime));
+      const downMs = Math.max(150, Math.min(900, (APP.impactTime || APP.topTime + 270) - (APP.topTime || APP.swingStartTime + 750)));
       const tempoRatio = Number((backMs / downMs).toFixed(1));
 
-      const headPct = Math.round(APP.maxHeadDeltaRatio * 100);
-      const headCm = Number((APP.maxHeadDeltaRatio * 42).toFixed(1)); // avg shoulder width ~42cm
-      const swayPct = Math.round(APP.maxSwayRatio * 100);
+      const p90Head = percentile(APP.headSamples, 0.90);
+      const p90Sway = percentile(APP.swaySamples, 0.90);
+
+      const headPct = Math.round(p90Head * 100);
+      const headCm = Number((p90Head * 42).toFixed(1));
+      const swayPct = Math.round(p90Sway * 100);
       const armDeg = Math.round(APP.topLeadArmAngle);
       const revPivotDeg = Math.round(APP.reversePivotAngle);
-      const isReversePivot = revPivotDeg > 9;
+      const isReversePivot = revPivotDeg > 12;
 
-      // Score Calculation (0 - 100)
       let score = 100;
-      if (headPct > 12) score -= Math.min(28, (headPct - 12) * 1.4);
-      if (swayPct > 14) score -= Math.min(28, (swayPct - 14) * 1.4);
-      if (armDeg < 160) score -= Math.min(22, (160 - armDeg) * 0.9);
-      if (isReversePivot) score -= Math.min(18, (revPivotDeg - 8) * 1.6);
-      const tempoDiff = Math.abs(tempoRatio - 3.0);
-      if (tempoDiff > 0.6) score -= Math.min(14, (tempoDiff - 0.6) * 8);
-      score = Math.max(40, Math.round(score));
+      if (headPct > 18) score -= Math.min(22, (headPct - 18) * 0.9);
+      if (swayPct > 20) score -= Math.min(22, (swayPct - 20) * 0.9);
+      if (armDeg < 145) score -= Math.min(18, (145 - armDeg) * 0.65);
+      if (isReversePivot) score -= Math.min(15, (revPivotDeg - 12) * 1.2);
 
-      const grade = score >= 90 ? "S" : score >= 80 ? "A" : score >= 68 ? "B" : "C";
+      let tempoPenalty = 0;
+      if (tempoRatio < 2.0) tempoPenalty = Math.min(13, (2.0 - tempoRatio) * 10);
+      else if (tempoRatio > 4.2) tempoPenalty = Math.min(13, (tempoRatio - 4.2) * 6);
+      score -= tempoPenalty;
 
-      // Prioritize #1 Coaching Issue
+      score = Math.max(45, Math.min(99, Math.round(score)));
+      const grade = score >= 88 ? "S" : score >= 78 ? "A" : score >= 66 ? "B" : "C";
+
       const issues = [
         {
-          key: "sway",
-          severity: Math.max(0, swayPct - 14) * 1.3,
-          title: `골반 스웨이 교정 필요 (${swayPct}% 이탈)`,
-          text: `백스윙 시 뒷골반이 기준선 바깥으로 ${swayPct}% 밀려 나갔습니다. 옆으로 밀지 말고 제자리에서 꼬아주세요.`,
-          drill: "오른발 안쪽(우타 기준)에 벽이나 골프백이 있다고 상상하고, 백스윙 때 엉덩이가 벽을 치지 않게 회전하는 연습을 10회 반복하세요."
+          severity: Math.max(0, swayPct - 20) * 1.1,
+          title: `골반 스웨이 교정 (${swayPct}% 이탈)`,
+          text: `백스윙 시 뒷골반이 기준선 바깥으로 ${swayPct}% 밀렸습니다. 오른발 안쪽을 버팀목 삼아 제자리에서 회전하세요.`,
+          drill: "오른발 안쪽에 벽이 있다고 상상하고 엉덩이가 옆으로 밀리지 않게 꼬아주는 연습을 10회 반복하세요."
         },
         {
-          key: "head",
-          severity: Math.max(0, headPct - 12) * 1.25,
-          title: `헤드업 및 머리 축 흔들림 (${headCm}cm 이동)`,
-          text: `스윙 중 머리가 기준 원에서 약 ${headCm}cm(${headPct}%) 벗어났습니다. 임팩트 직후까지 시선을 공 자리에 남겨두세요.`,
-          drill: "어드레스 시 화면의 초록색 머리 고정 원 안에 코가 계속 머물도록 하프 스윙부터 천천히 리듬을 맞춰보세요."
+          severity: Math.max(0, headPct - 18) * 1.1,
+          title: `헤드업 주의 (${headCm}cm 이동)`,
+          text: `스윙 중 머리가 기준 원에서 약 ${headCm}cm 이동했습니다. 임팩트 직후까지 시선과 머리 높이를 유지해 보세요.`,
+          drill: "초록색 머리 고정 원 안에 얼굴이 머물도록 하프 스윙부터 천천히 리듬을 맞춰보세요."
         },
         {
-          key: "arm",
-          severity: Math.max(0, 160 - armDeg) * 1.1,
-          title: `리드암 굽힘 / 치킨윙 주의 (${armDeg}°)`,
-          text: `백스윙 탑에서 리드암 각도가 ${armDeg}도로 굽혀졌습니다. 아크가 좁아져 비거리 손실과 탑핑을 유발합니다.`,
-          drill: "겨드랑이에 수건을 끼우고, 테이크어웨이부터 탑까지 왼팔을 쭉 뻗어 큰 원을 그린다는 느낌으로 스윙하세요."
+          severity: Math.max(0, 145 - armDeg) * 0.95,
+          title: `리드암 굽힘 주의 (${armDeg}°)`,
+          text: `백스윙 탑에서 리드암 각도가 ${armDeg}도로 굽혀졌습니다. 아크가 좁아져 거리 손실이 생길 수 있습니다.`,
+          drill: "겨드랑이에 수건을 끼우고 테이크어웨이부터 탑까지 왼팔을 쭉 뻗어 큰 반원을 그려보세요."
         },
         {
-          key: "pivot",
-          severity: isReversePivot ? (revPivotDeg - 8) * 2.2 : 0,
-          title: `리버스 피벗 감지 (역기울기 ${revPivotDeg}°)`,
-          text: `백스윙 탑에서 상체가 목표 방향으로 쏠렸습니다. 체중이 오른발 안쪽에 실리도록 흉추를 충분히 회전해 주세요.`,
-          drill: "어드레스에서 척추를 목표 반대쪽으로 살짝(약 5도) 기울인 뒤, 백스윙 시 왼쪽 어깨가 턱 아래로 들어오게 회전하세요."
+          severity: isReversePivot ? (revPivotDeg - 12) * 1.6 : 0,
+          title: `리버스 피벗 감지 (${revPivotDeg}°)`,
+          text: `백스윙 탑에서 상체가 목표 방향으로 쏠렸습니다. 체중이 오른발 안쪽에 실리도록 흉추를 회전해 주세요.`,
+          drill: "어드레스에서 척추를 살짝 목표 반대쪽으로 기울인 뒤, 왼쪽 어깨가 턱 아래로 들어오게 회전하세요."
         },
         {
-          key: "tempo",
-          severity: tempoDiff > 0.7 ? tempoDiff * 10 : 0,
+          severity: tempoPenalty * 1.2,
           title: `스윙 템포 조정 (${tempoRatio} : 1)`,
-          text: tempoRatio < 2.3
-            ? `백스윙이 너무 빠릅니다(${tempoRatio}:1). '하나-둘-셋'에 천천히 올리고 '넷'에 내려오는 3대 1 리듬을 만들어 보세요.`
-            : `다운스윙 전환이 다소 느립니다(${tempoRatio}:1). 탑에서 하체 리드로 경쾌하게 임팩트 구간을 통과해 보세요.`,
-          drill: "백스윙 때 '하-나-둘'을 속으로 세고, 다운스윙 때 '셋'에 임팩트하는 메트로놈 빈 스윙을 5회 실시하세요."
+          text: tempoRatio < 2.0
+            ? `백스윙이 빠릅니다(${tempoRatio}:1). '하나-둘-셋'에 올리고 '넷'에 내려오는 3대 1 리듬을 만들어 보세요.`
+            : `다운스윙 전환이 느립니다(${tempoRatio}:1). 탑에서 하체 리드로 경쾌하게 임팩트를 통과해 보세요.`,
+          drill: "백스윙 때 '하-나-둘'을 세고, 다운스윙 때 '셋'에 임팩트하는 리듬 빈 스윙을 5회 실시하세요."
         }
       ];
 
       issues.sort((a, b) => b.severity - a.severity);
-      let topIssue = issues[0].severity > 0
+      let topIssue = issues[0].severity > 2
         ? issues[0]
         : {
-            title: "균형 잡힌 훌륭한 스윙입니다!",
-            text: `머리 고정(${headCm}cm), 골반 축, 리드암(${armDeg}°), 템포(${tempoRatio}:1) 모두 안정적입니다. 지금의 리듬을 유지하세요.`,
-            drill: "현재의 좋은 축과 3:1 템포를 기억하며 3회 연속 같은 리듬으로 반복 스윙해 보세요."
+            title: "균형 잡힌 안정적인 스윙!",
+            text: `머리 고정(${headCm}cm), 골반 축(${swayPct}%), 리드암(${armDeg}°), 템포(${tempoRatio}:1) 모두 양호합니다.`,
+            drill: "현재의 좋은 축과 템포를 기억하며 3회 연속 같은 리듬으로 반복 스윙해 보세요."
           };
 
-      let usedNano = false;
       if (APP.nanoSession) {
         try {
-          const prompt = `점수 ${score}점, 헤드이동 ${headCm}cm(${headPct}%), 골반스웨이 ${swayPct}%, 리드암각도 ${armDeg}도, 템포 ${tempoRatio}:1, 리버스피벗 ${isReversePivot ? "발생" : "정상"}. 가장 시급한 1가지만 2문장으로 코칭해줘.`;
+          const prompt = `점수 ${score}점, 헤드이동 ${headCm}cm(${headPct}%), 골반스웨이 ${swayPct}%, 리드암 ${armDeg}도, 템포 ${tempoRatio}:1. 가장 시급한 1가지만 2문장으로 코칭해줘.`;
           const aiReply = await APP.nanoSession.prompt(prompt);
-          if (aiReply && aiReply.trim().length > 10) {
-            topIssue = { ...topIssue, text: aiReply.trim() };
-            usedNano = true;
-          }
+          if (aiReply && aiReply.trim().length > 10) topIssue = { ...topIssue, text: aiReply.trim() };
         } catch (_) {}
       }
 
-      // Render Report UI
-      gradeBox.className = "grade-box " + (score >= 80 ? "good" : score >= 68 ? "mid" : "bad");
+      gradeBox.className = "grade-badge " + (score >= 78 ? "good" : score >= 66 ? "mid" : "bad");
       gradeLetter.textContent = grade;
       gradeScore.textContent = `${score}점`;
       coachTitle.textContent = topIssue.title;
       coachText.textContent = topIssue.text;
       drillBox.innerHTML = `<strong>추천 드릴:</strong> ${topIssue.drill}`;
-      coachSource.textContent = usedNano ? "Gemini Nano 생성" : "로컬 프로 엔진";
-      coachSource.className = "badge " + (usedNano ? "ai" : "ok");
 
-      updateMetricCard("mHead", "vHead", "sHead", `${headCm}cm (${headPct}%)`, headPct <= 12 ? "안정적" : "헤드업 주의", headPct <= 12);
-      updateMetricCard("mSway", "vSway", "sSway", `${swayPct}%`, swayPct <= 14 ? "축 유지 양호" : "스웨이 발생", swayPct <= 14);
-      updateMetricCard("mArm", "vArm", "sArm", `${armDeg}°`, armDeg >= 160 ? "아크 유지 양호" : "왼팔 굽힘 주의", armDeg >= 160);
+      updateMetricCard("mHead", "vHead", "sHead", `${headCm}cm (${headPct}%)`, headPct <= 18 ? "안정적" : "헤드업 주의", headPct <= 18);
+      updateMetricCard("mSway", "vSway", "sSway", `${swayPct}%`, swayPct <= 20 ? "축 유지 양호" : "스웨이 발생", swayPct <= 20);
+      updateMetricCard("mArm", "vArm", "sArm", `${armDeg}°`, armDeg >= 145 ? "아크 양호" : "왼팔 굽힘", armDeg >= 145);
       updateMetricCard("mPivot", "vPivot", "sPivot", isReversePivot ? `역쏠림 ${revPivotDeg}°` : "정상", isReversePivot ? "체중 역이동" : "체중 이동 양호", !isReversePivot);
-      updateMetricCard("mTempo", "vTempo", "sTempo", `${tempoRatio} : 1`, tempoDiff <= 0.6 ? "프로급 템포" : "3.0 : 1 권장", tempoDiff <= 0.6);
+      updateMetricCard("mTempo", "vTempo", "sTempo", `${tempoRatio} : 1`, tempoPenalty === 0 ? "리듬 양호" : "3.0 : 1 권장", tempoPenalty === 0);
 
       renderSnapshots();
       saveHistory({
@@ -1229,18 +1351,16 @@
 
       speakKorean(`스윙 점수 ${score}점, ${grade}등급입니다. ${topIssue.text}`);
       hudAlert.classList.remove("warn");
-      hudAlert.textContent = `분석 완료 (${score}점 / ${grade}등급) — 4초 후 다음 스윙 대기 상태로 자동 전환됩니다.`;
+      hudAlert.textContent = `${score}점 (${grade}등급) · ${topIssue.title}`;
 
       if (APP.mode === "camera") {
-        APP.resultResetTimer = setTimeout(() => {
-          resetSwingState();
-        }, 4500);
+        APP.resultResetTimer = setTimeout(() => resetSwingState(), 4200);
       }
     }
 
     function updateMetricCard(cardId, valId, subId, valText, subText, isOk) {
       const card = document.getElementById(cardId);
-      card.className = "metric " + (isOk ? "ok" : "bad");
+      card.className = "metric-tile " + (isOk ? "ok" : "bad");
       document.getElementById(valId).textContent = valText;
       document.getElementById(subId).textContent = subText;
     }
@@ -1268,95 +1388,80 @@
     }
 
     function loadHistory() {
-      try {
-        return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-      } catch (_) {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) { return []; }
     }
 
     function renderHistory() {
       const list = loadHistory();
       const wrap = document.getElementById("historyList");
       if (!list.length) {
-        wrap.innerHTML = `<div style="font-size:12px;color:#94A3B8;padding:12px;text-align:center;">아직 저장된 스윙 기록이 없습니다.</div>`;
+        wrap.innerHTML = `<div style="font-size:12px;color:var(--md-sys-color-outline);padding:12px;text-align:center;">저장된 스윙 기록이 없습니다.</div>`;
         return;
       }
-      wrap.innerHTML = list
-        .map(
-          item => `
-        <div class="history-item">
+      wrap.innerHTML = list.map(item => `
+        <div class="history-row">
           <div>
-            <div style="font-weight:700;color:#F8FAFC;">${item.issue}</div>
-            <div class="history-meta">${item.time} · 템포 ${item.tempo}</div>
+            <div style="font-weight:700;color:var(--md-sys-color-on-surface);">${item.issue}</div>
+            <div style="font-size:11px;color:var(--md-sys-color-on-surface-variant);">${item.time} · 템포 ${item.tempo}</div>
           </div>
-          <div style="font-weight:900;font-size:15px;color:${item.score >= 80 ? "#10B981" : item.score >= 68 ? "#F59E0B" : "#EF4444"};">
+          <div style="font-weight:800;font-size:14px;color:${item.score >= 78 ? "#6ADBAE" : item.score >= 66 ? "#EBC351" : "#FFB4AB"};">
             ${item.grade} (${item.score})
           </div>
-        </div>`
-        )
-        .join("");
+        </div>`).join("");
     }
 
-    // Canvas Drawing
     function drawOverlay(lm, status) {
       const w = canvas.width;
       const h = canvas.height;
 
-      // 1. Address Guidelines (Head Circle, Spine Line, Pelvis Box)
       if (APP.addressRef) {
         const ref = APP.addressRef;
         const headPt = toCanvasPt(ref.nose);
-        const headR = ref.shoulderWidth * w * 0.28;
+        const headR = Math.max(24, ref.shoulderWidth * APP.drawRect.dh * 0.24);
         const shPt = toCanvasPt(ref.shMid);
         const hipPt = toCanvasPt(ref.hipMid);
         const trailHipPt = toCanvasPt({ x: ref.trailHipX, y: ref.hipMid.y });
         const leadHipPt = toCanvasPt({ x: ref.leadHipX, y: ref.hipMid.y });
 
-        // Spine Center Line
         ctx.save();
         ctx.setLineDash([8, 6]);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.7)";
+        ctx.strokeStyle = "rgba(190, 201, 194, 0.65)";
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(shPt.x, shPt.y - headR * 1.4);
         ctx.lineTo(hipPt.x, hipPt.y + headR * 2.2);
         ctx.stroke();
 
-        // Pelvis Sway Limit Box
         const boxTop = hipPt.y - headR * 1.4;
         const boxBottom = hipPt.y + headR * 2.0;
         ctx.setLineDash([]);
         ctx.lineWidth = status.swayAlert ? 5 : 3;
-        ctx.strokeStyle = status.swayAlert ? "#EF4444" : "rgba(16, 185, 129, 0.85)";
+        ctx.strokeStyle = status.swayAlert ? "#FFB4AB" : "rgba(106, 219, 174, 0.88)";
         ctx.beginPath();
         ctx.moveTo(trailHipPt.x, boxTop);
         ctx.lineTo(trailHipPt.x, boxBottom);
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.55)";
+        ctx.strokeStyle = "rgba(106, 219, 174, 0.45)";
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(leadHipPt.x, boxTop);
         ctx.lineTo(leadHipPt.x, boxBottom);
         ctx.stroke();
 
-        // Head Circle
         ctx.beginPath();
         ctx.arc(headPt.x, headPt.y, headR, 0, Math.PI * 2);
-        ctx.fillStyle = status.headAlert ? "rgba(239, 68, 68, 0.22)" : "rgba(16, 185, 129, 0.14)";
+        ctx.fillStyle = status.headAlert ? "rgba(147, 0, 10, 0.32)" : "rgba(0, 81, 56, 0.24)";
         ctx.fill();
         ctx.lineWidth = status.headAlert ? 4.5 : 3;
-        ctx.strokeStyle = status.headAlert ? "#EF4444" : "#10B981";
+        ctx.strokeStyle = status.headAlert ? "#FFB4AB" : "#6ADBAE";
         ctx.stroke();
         ctx.restore();
       }
 
-      // 2. Hand Path Trails
-      drawTrail(APP.backswingTrail, "#06B6D4");
-      drawTrail(APP.downswingTrail, "#F59E0B");
+      drawTrail(APP.backswingTrail, "#7DD3FC");
+      drawTrail(APP.downswingTrail, "#EBC351");
 
-      // 3. Skeleton Connections
       const pairs = [
         [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
         [11, 23], [12, 24], [23, 24],
@@ -1365,7 +1470,7 @@
       ctx.save();
       ctx.lineWidth = 4;
       ctx.lineCap = "round";
-      ctx.strokeStyle = status.headAlert || status.swayAlert ? "#EF4444" : "#10B981";
+      ctx.strokeStyle = status.headAlert || status.swayAlert ? "#FFB4AB" : "#6ADBAE";
       for (const [a, b] of pairs) {
         const p1 = toCanvasPt(lm[a]);
         const p2 = toCanvasPt(lm[b]);
@@ -1375,33 +1480,30 @@
         ctx.stroke();
       }
 
-      // Joints
       for (const idx of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26]) {
         const p = toCanvasPt(lm[idx]);
         ctx.beginPath();
         ctx.arc(p.x, p.y, idx === 0 ? 7 : 5, 0, Math.PI * 2);
-        ctx.fillStyle = "#F8FAFC";
+        ctx.fillStyle = "#F1F5F9";
         ctx.fill();
       }
 
-      // Lead Arm Angle Label
       const idx = getLeadIndices();
       const elPt = toCanvasPt(lm[idx.el]);
-      ctx.font = "700 15px sans-serif";
-      ctx.fillStyle = status.leadArmAngle < 160 ? "#EF4444" : "#10B981";
+      ctx.font = "700 15px Roboto, sans-serif";
+      ctx.fillStyle = status.leadArmAngle < 145 ? "#FFB4AB" : "#6ADBAE";
       ctx.fillText(`${Math.round(status.leadArmAngle)}°`, elPt.x + 12, elPt.y - 8);
 
-      // Address Hold Circular Progress
       if (APP.state === "ADDRESS_HOLD" && APP.holdStart) {
-        const progress = Math.min(1, (performance.now() - APP.holdStart) / 1500);
+        const progress = Math.min(1, (performance.now() - APP.holdStart) / 1200);
         const cx = w / 2, cy = h / 2;
         ctx.beginPath();
         ctx.arc(cx, cy, 48, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-        ctx.strokeStyle = "#F59E0B";
+        ctx.strokeStyle = "#EBC351";
         ctx.lineWidth = 8;
         ctx.stroke();
         ctx.fillStyle = "#FFFFFF";
-        ctx.font = "800 18px sans-serif";
+        ctx.font = "800 18px Roboto, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(`${Math.round(progress * 100)}%`, cx, cy + 6);
         ctx.textAlign = "left";
@@ -1418,51 +1520,39 @@
       ctx.lineJoin = "round";
       ctx.beginPath();
       ctx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length; i++) {
-        ctx.lineTo(points[i].x, points[i].y);
-      }
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
       ctx.stroke();
       ctx.restore();
     }
 
-    // Virtual Golfer Simulation Generator (Instant Test Mode)
     function generateSimulatedPose(elapsedMs, isBad) {
-      // Timeline: 0-1600ms Address Hold | 1600-2500ms Backswing | 2500-2800ms Downswing | 2800-3500ms Finish
-      let phase = 0; // 0: address, 0..1 backswing, 1..2 downswing, 2..3 finish
-      if (elapsedMs < 1650) {
-        phase = 0;
-      } else if (elapsedMs < 2550) {
-        phase = (elapsedMs - 1650) / 900; // 0 -> 1
-      } else if (elapsedMs < 2850) {
-        phase = 1 + (elapsedMs - 2550) / 300; // 1 -> 2 (3:1 tempo)
-      } else {
-        phase = 2 + Math.min(1, (elapsedMs - 2850) / 700);
-      }
+      let phase = 0;
+      if (elapsedMs < 1350) phase = 0;
+      else if (elapsedMs < 2250) phase = (elapsedMs - 1350) / 900;
+      else if (elapsedMs < 2550) phase = 1 + (elapsedMs - 2250) / 300;
+      else phase = 2 + Math.min(1, (elapsedMs - 2550) / 600);
 
       const backFactor = phase <= 1 ? phase : Math.max(0, 2 - phase);
       const followFactor = phase > 2 ? phase - 2 : 0;
 
-      const swayX = isBad ? -0.055 * backFactor : -0.008 * backFactor;
-      const headY = isBad ? -0.048 * backFactor : -0.004 * backFactor;
-      const headX = isBad ? -0.032 * backFactor : 0;
-      const bendEl = isBad ? 0.055 * backFactor : 0.005 * backFactor;
+      const swayX = isBad ? -0.06 * backFactor : -0.008 * backFactor;
+      const headY = isBad ? -0.05 * backFactor : -0.004 * backFactor;
+      const headX = isBad ? -0.035 * backFactor : 0;
+      const bendEl = isBad ? 0.065 * backFactor : 0.005 * backFactor;
 
-      // Base right-handed face-on skeleton (normalized 0..1)
       const lm = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
-      lm[0] = { x: 0.50 + headX, y: 0.24 + headY }; // nose
-      lm[11] = { x: 0.59 + swayX * 0.6, y: 0.36 }; // left shoulder (lead)
-      lm[12] = { x: 0.41 + swayX * 0.6, y: 0.36 }; // right shoulder (trail)
-      lm[23] = { x: 0.56 + swayX, y: 0.56 }; // left hip (lead)
-      lm[24] = { x: 0.44 + swayX, y: 0.56 }; // right hip (trail)
-      lm[25] = { x: 0.57, y: 0.74 }; // left knee
-      lm[26] = { x: 0.43, y: 0.74 }; // right knee
-      lm[27] = { x: 0.58, y: 0.90 }; // left ankle
-      lm[28] = { x: 0.42, y: 0.90 }; // right ankle
+      lm[0] = { x: 0.50 + headX, y: 0.24 + headY, z: 0 };
+      lm[11] = { x: 0.59 + swayX * 0.6, y: 0.36, z: 0 };
+      lm[12] = { x: 0.41 + swayX * 0.6, y: 0.36, z: 0 };
+      lm[23] = { x: 0.56 + swayX, y: 0.56, z: 0 };
+      lm[24] = { x: 0.44 + swayX, y: 0.56, z: 0 };
+      lm[25] = { x: 0.57, y: 0.74, z: 0 };
+      lm[26] = { x: 0.43, y: 0.74, z: 0 };
+      lm[27] = { x: 0.58, y: 0.90, z: 0 };
+      lm[28] = { x: 0.42, y: 0.90, z: 0 };
 
-      // Hands arc
       let wrX = 0.50, wrY = 0.60;
       if (phase <= 1) {
-        // Backswing up to trail side (left of raw image)
         wrX = 0.50 - 0.16 * Math.sin(backFactor * Math.PI * 0.65);
         wrY = 0.60 - 0.34 * backFactor;
       } else if (phase <= 2) {
@@ -1474,19 +1564,10 @@
         wrY = 0.60 - 0.30 * followFactor;
       }
 
-      // Lead arm (11 -> 13 -> 15)
-      lm[15] = { x: wrX + 0.01, y: wrY };
-      lm[13] = {
-        x: (lm[11].x + lm[15].x) / 2 - bendEl,
-        y: (lm[11].y + lm[15].y) / 2 + bendEl * 1.1
-      };
-      // Trail arm (12 -> 14 -> 16)
-      lm[16] = { x: wrX - 0.01, y: wrY + 0.01 };
-      lm[14] = {
-        x: (lm[12].x + lm[16].x) / 2 - 0.04,
-        y: (lm[12].y + lm[16].y) / 2 + 0.03
-      };
-
+      lm[15] = { x: wrX + 0.01, y: wrY, z: 0 };
+      lm[13] = { x: (lm[11].x + lm[15].x) / 2 - bendEl, y: (lm[11].y + lm[15].y) / 2 + bendEl * 1.1, z: 0 };
+      lm[16] = { x: wrX - 0.01, y: wrY + 0.01, z: 0 };
+      lm[14] = { x: (lm[12].x + lm[16].x) / 2 - 0.04, y: (lm[12].y + lm[16].y) / 2 + 0.03, z: 0 };
       return lm;
     }
 
@@ -1496,20 +1577,21 @@
         APP.stream.getTracks().forEach(t => t.stop());
         APP.stream = null;
       }
+      releaseWakeLock();
       APP.mode = "sim";
       APP.simType = type;
       APP.simStartTime = performance.now();
+      APP.smoothLm = null;
+      APP.lastWorldLm = null;
       resizeCanvas();
       resetSwingState();
-      badgePose.textContent = "시뮬레이션 활성";
-      badgePose.classList.add("ok");
+      badgePose.textContent = "시뮬레이션";
+      badgePose.classList.add("on");
     }
 
-    // Main Render Loop
     function tick(now) {
       requestAnimationFrame(tick);
 
-      // FPS counter
       APP.frameCount++;
       if (now - APP.fpsTimer >= 1000) {
         fpsPill.textContent = `${APP.frameCount} FPS`;
@@ -1521,59 +1603,52 @@
       const h = canvas.height;
 
       if (APP.mode === "camera" && video.readyState >= 2) {
+        const vRatio = video.videoWidth / video.videoHeight;
+        const cRatio = w / h;
+        let dw = w, dh = h, dx = 0, dy = 0;
+        if (vRatio > cRatio) { dw = h * vRatio; dx = (w - dw) / 2; }
+        else { dh = w / vRatio; dy = (h - dh) / 2; }
+        APP.drawRect = { dx, dy, dw, dh };
+
         ctx.save();
         if (isMirrored()) {
           ctx.translate(w, 0);
           ctx.scale(-1, 1);
-        }
-        // Cover fit
-        const vRatio = video.videoWidth / video.videoHeight;
-        const cRatio = w / h;
-        let dw = w, dh = h, dx = 0, dy = 0;
-        if (vRatio > cRatio) {
-          dw = h * vRatio;
-          dx = (w - dw) / 2;
+          ctx.drawImage(video, w - dx - dw, dy, dw, dh);
         } else {
-          dh = w / vRatio;
-          dy = (h - dh) / 2;
+          ctx.drawImage(video, dx, dy, dw, dh);
         }
-        ctx.drawImage(video, dx, dy, dw, dh);
         ctx.restore();
 
         if (APP.poseLandmarker && video.currentTime !== APP.lastVideoTime) {
           APP.lastVideoTime = video.currentTime;
           const res = APP.poseLandmarker.detectForVideo(video, now);
           if (res.landmarks && res.landmarks.length > 0) {
-            APP.lastLandmarks = res.landmarks[0];
+            smoothLandmarks(res.landmarks[0]);
+            APP.lastWorldLm = res.worldLandmarks && res.worldLandmarks.length > 0 ? res.worldLandmarks[0] : null;
           }
         }
 
-        if (APP.lastLandmarks) {
-          const status = processPose(APP.lastLandmarks, now);
-          drawOverlay(APP.lastLandmarks, status);
+        if (APP.smoothLm) {
+          const status = processPose(APP.smoothLm, APP.lastWorldLm, now);
+          drawOverlay(APP.smoothLm, status);
         }
       } else if (APP.mode === "sim") {
-        // Dark Studio Grid Background
-        ctx.fillStyle = "#080D14";
+        APP.drawRect = { dx: 0, dy: 0, dw: w, dh: h };
+        ctx.fillStyle = "#0B100E";
         ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = "rgba(38, 50, 66, 0.45)";
+        ctx.strokeStyle = "rgba(63, 73, 67, 0.35)";
         ctx.lineWidth = 1;
-        for (let gx = 0; gx < w; gx += 48) {
-          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
-        }
-        for (let gy = 0; gy < h; gy += 48) {
-          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-        }
+        for (let gx = 0; gx < w; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+        for (let gy = 0; gy < h; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
 
-        const elapsed = now - APP.simStartTime;
-        const simLm = generateSimulatedPose(elapsed, APP.simType === "bad");
-        APP.lastLandmarks = simLm;
-        const status = processPose(simLm, now);
+        const simLm = generateSimulatedPose(now - APP.simStartTime, APP.simType === "bad");
+        APP.smoothLm = simLm;
+        const status = processPose(simLm, null, now);
         drawOverlay(simLm, status);
       }
     }
 
-    // Event Bindings
     document.getElementById("btnStartCam").addEventListener("click", startCamera);
     document.getElementById("btnSimGoodStart").addEventListener("click", () => startSimulation("good"));
     document.getElementById("btnSimBadStart").addEventListener("click", () => startSimulation("bad"));
@@ -1581,11 +1656,8 @@
     document.getElementById("btnSimBad").addEventListener("click", () => startSimulation("bad"));
 
     document.getElementById("btnCaptureAddr").addEventListener("click", () => {
-      if (APP.lastLandmarks) {
-        lockAddressReference(APP.lastLandmarks);
-      } else {
-        hudAlert.textContent = "먼저 카메라를 켜거나 시뮬레이션을 시작해 주세요.";
-      }
+      if (APP.smoothLm) lockAddressReference(APP.smoothLm);
+      else hudAlert.textContent = "먼저 카메라를 켜거나 시뮬레이션을 시작해 주세요";
     });
 
     document.getElementById("btnFlipCam").addEventListener("click", () => {
@@ -1595,14 +1667,13 @@
 
     document.getElementById("btnHand").addEventListener("click", e => {
       APP.handedness = APP.handedness === "right" ? "left" : "right";
-      e.target.textContent = APP.handedness === "right" ? "우타 (오른손)" : "좌타 (왼손)";
+      e.target.textContent = APP.handedness === "right" ? "우타" : "좌타";
       resetSwingState();
     });
 
     document.getElementById("btnVoice").addEventListener("click", e => {
       APP.voiceEnabled = !APP.voiceEnabled;
-      e.target.textContent = APP.voiceEnabled ? "음성 코칭 ON" : "음성 코칭 OFF";
-      e.target.classList.toggle("active-toggle", APP.voiceEnabled);
+      e.currentTarget.classList.toggle("active", APP.voiceEnabled);
     });
 
     document.getElementById("btnReplayTTS").addEventListener("click", () => {
@@ -1610,23 +1681,20 @@
     });
 
     document.getElementById("btnResetState").addEventListener("click", resetSwingState);
-
     document.getElementById("btnClearHistory").addEventListener("click", () => {
       localStorage.removeItem(HISTORY_KEY);
       renderHistory();
     });
 
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach(btn => {
+    document.querySelectorAll(".seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
       });
     });
 
-    // Boot
     resizeCanvas();
     detectOnDeviceAI();
     renderHistory();
